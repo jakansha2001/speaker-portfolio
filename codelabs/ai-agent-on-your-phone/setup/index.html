@@ -94,7 +94,8 @@ pre{
   font-family:var(--mono);font-size:14px;line-height:1.7;
 }
 code{font-family:var(--mono);font-size:.92em}
-p code,li code{background:var(--sand);padding:2px 6px;border-radius:6px;color:var(--ink)}
+p code,li code{background:var(--sand);padding:2px 6px;border-radius:6px;color:var(--ink);
+  overflow-wrap:anywhere}
 
 /* ---------- callouts ---------- */
 .note{border-radius:var(--r-md);padding:18px 20px;margin:20px 0;border:1px solid}
@@ -164,16 +165,20 @@ footer{background:var(--sand);padding:48px 0;margin-top:40px;color:var(--ink-3);
 <section>
   <div class="wrap">
     <h2>What you'll make</h2>
-    <p class="lede">A Flutter app with a language model inside it. No server
-      anywhere.</p>
-    <p>You point the camera at something and ask what it is. The answer comes
-      back a word at a time. You can watch it reason through a problem before it
-      commits to an answer. And you can hand it a few of your own Dart functions
-      and let it work out which one to call. That last part is what people mean
-      by an agent: a model that picks which of your functions to run.</p>
-    <p>The model sits on the device. You download it once, and after that you
-      can put the phone in airplane mode and it carries on working. No server,
-      no API key, no account.</p>
+    <p class="lede">Tally &mdash; an expense tracker with a language model
+      inside it. No server anywhere.</p>
+    <p>You type <em>I spent 450 on coffee</em> and it files the expense. You
+      photograph a restaurant bill and it reads the lines off the paper, one at
+      a time, and files each of them. Then you ask <em>how much have I spent on
+      coffee</em> and it answers from your own data. All of it on the device.</p>
+    <p>What makes that work is four Dart functions you write yourself &mdash;
+      save, list, total, check &mdash; which you hand to the model. It picks
+      which one to call and with what arguments. That is what people mean by an
+      agent: a model that picks which of your functions to run.</p>
+    <p>You download the model once, and after that you can put the phone in
+      airplane mode and it carries on working. Which matters here more than in
+      most demos: a receipt is a picture of what you earn and where you go, and
+      it never leaves the device.</p>
 
     <div class="note green">
       <p><strong>You don't need to know anything about AI for this.</strong> If
@@ -231,8 +236,8 @@ footer{background:var(--sand);padding:48px 0;margin-top:40px;color:var(--ink-3);
       <div class="num">3</div>
       <div>
         <h3>Get the code <span class="time">3 min</span></h3>
-        <pre>git clone https://github.com/jakansha2001/gemma-on-device-demo.git
-cd gemma-on-device-demo
+        <pre>git clone https://github.com/jakansha2001/tally.git
+cd tally
 flutter pub get</pre>
         <p>That last line pulls down a few hundred megabytes of packages.</p>
         <p>The Android, iOS and macOS settings are already in the repo, so
@@ -249,14 +254,14 @@ flutter pub get</pre>
            Start it and leave it. On a decent connection it's ten or fifteen
            minutes; on a poor one, considerably more. It can't resume if you
            cancel it, so start it when you can leave it alone.</p>
-        <p>When it's done, open <strong>Vision</strong>, photograph whatever's
-           in front of you, and ask what it is.</p>
-        <p><strong>If it answers, you're set.</strong> On the day you'll write
-           that code yourself.</p>
+        <p>When it's done the app opens straight onto Tally. Type
+           <strong>I spent 450 on coffee</strong> and send it.</p>
+        <p><strong>If the expense appears in the list below, you're set.</strong>
+           On the day you'll write that code yourself, from an empty project.</p>
         <div class="note warm">
-          <p><strong>The voice screen needs two more models.</strong> Whisper
-          Tiny (151&nbsp;MB) and Inflect-Nano (36&nbsp;MB). They download the
-          first time you open it.</p>
+          <p><strong>Bring a paper receipt.</strong> Any shop or restaurant bill
+          with a few lines on it. You'll photograph it in the last step, and a
+          real one works far better than a photo of a screen.</p>
         </div>
       </div>
     </div>
@@ -312,10 +317,10 @@ flutter pub get</pre>
     <p class="lede">Do this the night before.</p>
     <pre>flutter --version   # 3.44 or newer
 flutter devices     # your phone is listed</pre>
-    <p>Then open the app, go to <strong>Vision</strong>, photograph anything and
-      ask about it. Once you've got an answer, turn the wifi off and ask
-      again.</p>
-    <p>You'll get another answer.</p>
+    <p>Then open the app and type <strong>I spent 450 on coffee</strong>. Once
+      it files, turn the wifi off and ask <strong>how much have I spent on
+      coffee</strong>.</p>
+    <p>You'll still get an answer.</p>
   </div>
 </section>
 

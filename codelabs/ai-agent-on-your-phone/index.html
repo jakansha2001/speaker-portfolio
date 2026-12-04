@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <title>Build an AI Agent That Lives on Your Phone — DevFest Nepal 2026</title>
-<meta name="description" content="A 30-minute hands-on build. DevFest Nepal 2026, Agents of Change Buildathon.">
+<meta name="description" content="Build an offline expense tracker that reads receipts. Eight steps, 35 minutes. DevFest Nepal 2026, Agents of Change Buildathon.">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{
@@ -61,6 +61,7 @@ p{margin:0 0 16px;color:var(--ink-2)}
 .hero{background:var(--river);color:#fff;padding:64px 0 52px}
 .hero h1{font-size:clamp(34px,6.2vw,54px);line-height:1.04;font-weight:800;margin:0 0 14px}
 .hero p{color:rgba(255,253,248,.92);font-size:19px;max-width:54ch}
+.hero .pill{margin-bottom:20px}
 .pill{display:inline-flex;gap:8px;align-items:center;background:rgba(255,253,248,.18);
   color:#fff;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
   padding:7px 14px;border-radius:var(--r-pill);margin-bottom:20px}
@@ -116,7 +117,8 @@ pre{background:var(--pine);color:#EAF2E6;border-radius:var(--r-md);padding:16px 
   overflow-x:auto;margin:14px 0;font-family:var(--mono);font-size:14px;line-height:1.7;
   position:relative}
 code{font-family:var(--mono);font-size:.92em}
-p code,li code{background:var(--sand);padding:2px 6px;border-radius:6px;color:var(--ink)}
+p code,li code{background:var(--sand);padding:2px 6px;border-radius:6px;color:var(--ink);
+  overflow-wrap:anywhere}
 .copy{position:absolute;top:10px;right:10px;background:rgba(255,253,248,.14);color:#EAF2E6;
   border:0;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer;
   font-family:var(--font)}
@@ -124,7 +126,9 @@ p code,li code{background:var(--sand);padding:2px 6px;border-radius:6px;color:va
 
 /* ---------- prove it ---------- */
 .prove{margin-top:18px;border-top:1px dashed var(--hairline);padding-top:16px}
-.prove .q{font-size:14px;font-weight:700;color:var(--ink-3);margin-bottom:10px}
+.prove .q{font-size:14.5px;font-weight:600;color:var(--ink-2);margin-bottom:0}
+.prove .q::before{content:'Check it works';display:block;font-size:11px;font-weight:800;
+  letter-spacing:.07em;text-transform:uppercase;color:var(--hill);margin-bottom:6px}
 .btn{display:inline-flex;align-items:center;gap:9px;background:var(--brick);color:#fff;
   border:0;border-radius:var(--r-md);padding:13px 20px;font-size:15px;font-weight:700;
   font-family:var(--font);cursor:pointer;transition:transform .14s var(--ease),background .2s}
@@ -147,6 +151,39 @@ p code,li code{background:var(--sand);padding:2px 6px;border-radius:6px;color:va
   font-weight:700;color:var(--ink-3);white-space:nowrap}
 .resetbtn:hover{border-color:var(--brick);color:var(--brick)}
 .resetbtn[hidden]{display:none}
+
+/* ---------- the idea, before the code ----------
+   Every step explains the thing before it asks anybody to paste it. The
+   rule is lifted off the left edge rather than boxed, so it reads as part
+   of the step rather than as an aside you can skip. */
+.concept{border-left:3px solid var(--marigold);padding:2px 0 2px 18px;margin:16px 0 22px}
+.concept .label{font-size:11.5px;font-weight:800;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--brick);margin:0 0 8px}
+.concept p{margin:0 0 12px}
+.concept p:last-child{margin-bottom:0}
+.concept ul{margin:0 0 12px;padding:0;list-style:none}
+.concept li{position:relative;padding-left:16px;margin-bottom:7px;color:var(--ink-2)}
+.concept li::before{content:'';position:absolute;left:0;top:10px;width:5px;height:5px;
+  border-radius:50%;background:var(--sand-deep)}
+.concept li b{color:var(--ink)}
+
+/* ---------- file banner ----------
+   A codelab goes wrong when people lose track of which file they are in, so
+   every code block that belongs to a file says so above it. */
+.file{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:22px 0 0;
+  font-size:14.5px;color:var(--ink-2)}
+.file span{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;
+  background:var(--river-soft);color:#1E4B8C;border:1px solid #C6D9F9;
+  padding:3px 9px;border-radius:var(--r-pill)}
+.file code{background:var(--sand);padding:3px 8px;border-radius:6px;color:var(--ink);
+  font-size:13.5px;word-break:break-all}
+
+/* ---------- goal / failure lists ---------- */
+.goals{margin:0 0 18px;padding:0;list-style:none}
+.goals li{position:relative;padding:0 0 0 22px;margin-bottom:11px;color:var(--ink-2)}
+.goals li::before{content:'';position:absolute;left:0;top:9px;width:8px;height:8px;
+  border-radius:50%;background:var(--marigold)}
+.goals b{color:var(--ink)}
 
 /* ---------- callouts ---------- */
 .note{border-radius:var(--r-md);padding:18px 20px;margin:18px 0;border:1px solid}
@@ -221,37 +258,76 @@ footer a{color:var(--marigold)}
 
 <header class="hero">
   <div class="wrap">
-    <span class="kicker">DevFest Nepal 2026 &middot; Agents of Change Buildathon</span>
-    <h1>Put an AI model inside a Flutter app</h1>
-    <p>Six steps, around thirty-five minutes. It reads photos, runs functions
-       you wrote, and all of it happens on the device.</p>
+    <span class="pill">DevFest Nepal 2026 &middot; Agents of Change Buildathon</span>
+    <h1>Build an expense tracker that reads receipts</h1>
+    <p>Eight steps, around thirty-five minutes. You write four Dart functions
+       and hand them to a language model that never leaves the phone.</p>
   </div>
 </header>
 
 <section class="first">
   <div class="wrap">
     <h2>What you're building</h2>
-    <p class="lede">A chat screen that reads photos, shows its reasoning, and
-      calls your Dart functions.</p>
-    <p>You've already got the app running from the setup page. Now you write
-      the code behind it: the model service, the streaming loop, the photo path
-      and a couple of tool declarations.</p>
-    <p>None of it is AI code. It's ordinary Dart.</p>
+    <p class="lede">Tally. You tell it what you spent, or you photograph a
+      bill, and it keeps the ledger.</p>
+    <p>Three things have to work by the end:</p>
+    <ul class="goals">
+      <li><b>&ldquo;I spent 450 on coffee&rdquo;</b> files one expense.</li>
+      <li><b>A photo of a restaurant bill</b> files one expense per line, and
+        tells you whether the lines add up to the total printed on the
+        paper.</li>
+      <li><b>&ldquo;How much have I spent on coffee?&rdquo;</b> gets an answer
+        out of your own data.</li>
+    </ul>
+    <p>The model does none of that. It reads, and it picks which of your
+      functions to call and with what arguments. Your Dart does the work
+      &mdash; and decides what to refuse, which turns out to be most of the
+      job.</p>
 
     <div class="note green">
       <p><strong>If you skipped the setup page</strong>, pair up with someone
-      who didn't. You'll still write every line yourself.</p>
+      who didn't. The 2.6&nbsp;GB download won't finish inside the session.</p>
     </div>
   </div>
 </section>
 
 <section class="sand">
   <div class="wrap">
-    <h2>Before anything else</h2>
-    <p>Two commands. If both are fine, you're ready.</p>
-    <pre><button class="copy">copy</button>flutter --version   # 3.44 or newer
-flutter devices     # your phone or Mac is listed</pre>
-    <p>The model is already on the device from the setup page.</p>
+    <h2>Get the starter</h2>
+    <p>Everything lives in one repository:
+      <a href="https://github.com/jakansha2001/tally">github.com/jakansha2001/tally</a>.
+      If you did the setup page you already have it and the model is already on
+      the device &mdash; just switch to the workshop branch:</p>
+    <pre><button class="copy">copy</button>cd tally
+git fetch
+git checkout codelab-start
+flutter pub get
+flutter run</pre>
+    <p>Starting from nothing, it's one line more:</p>
+<pre><button class="copy">copy</button>git clone -b codelab-start https://github.com/jakansha2001/tally.git
+cd tally
+flutter pub get
+flutter run</pre>
+    <div class="note warm">
+      <p>Cloning now means downloading the 2.6&nbsp;GB model on venue wifi,
+      which will not finish inside the session. Pair up with someone who did
+      the setup page and build on their machine &mdash; you'll still write
+      every line.</p>
+    </div>
+    <p>The app opens on an empty ledger. Type something and send it, and
+      nothing happens. That's right: the screen is finished, the agent isn't.</p>
+    <p>What the branch is missing is two files in <code>lib/expenses/</code>
+      and three empty methods at the top of
+      <code>lib/screens/expense_screen.dart</code>. Everything from
+      <code>build()</code> down in that file is interface you don't have to
+      write.</p>
+    <p>Leave <code>flutter run</code> going in the terminal. Every step ends
+      with a <strong>hot restart</strong> &mdash; capital <code>R</code> in
+      that terminal, not lowercase. Lowercase <code>r</code> is hot reload,
+      which keeps the running state, and almost everything you're about to
+      change happens once when the screen is created. Capital <code>R</code>
+      throws the state away and starts the screen again, without rebuilding
+      the app.</p>
   </div>
 </section>
 
@@ -261,231 +337,703 @@ flutter devices     # your phone or Mac is listed</pre>
     <div class="step" id="s1">
       <div class="step-head">
         <div class="badge">1</div>
-        <div><h3>Load the model</h3></div>
+        <div><h3>Declare one function</h3></div>
         <span class="mins">4 min</span>
       </div>
-      <p>Open <code>lib/gemma/gemma_service.dart</code>. One place for
-        everything model-related, so no screen has to repeat it.</p>
-      <pre><button class="copy">copy</button>static Future&lt;InferenceModel&gt; loadModel() async {
-  return _model ??= await FlutterEdgeAi.getActiveModel(
-    maxTokens: 4096,
-    preferredBackend: PreferredBackend.gpu,
-    supportImage: true,
-    maxNumImages: 1,
-  );
-}</pre>
-      <p>Three of those arguments are worth knowing about.
-        <code>maxTokens: 4096</code> is the whole context window, not the reply
-        length: your message, the history and the answer all share it.
-        <code>PreferredBackend.gpu</code> is what makes this fast enough to use,
-        because on the CPU it crawls. And <code>supportImage: true</code> has to
-        go <em>here</em>, where the weights load. Change it later and the model
-        closes and reloads, which means reading another 2.6&nbsp;GB off the
-        disk.</p>
+      <div class="concept">
+        <p class="label">What a tool actually is</p>
+        <p>A language model can only produce text. It can't open your
+          database, read a file or add a row to a list. So &ldquo;giving a
+          model tools&rdquo; means something much narrower than it sounds.</p>
+        <p>You write an ordinary Dart function. Then you write a
+          <em>description</em> of it, and that description travels into the
+          conversation alongside whatever the user typed. When the model
+          decides your function is the right one, it doesn't call it &mdash;
+          it can't. It writes out the function's name and the arguments it
+          thinks you want, and stops. Your code reads that, runs the real
+          function, and hands the result back.</p>
+        <p>That round trip is all &ldquo;function calling&rdquo; means, and an
+          agent is just a model doing it with your functions.</p>
+        <p>One declaration &mdash; a <code>Tool</code> &mdash; is three
+          parts:</p>
+        <ul>
+          <li><b>name</b> &mdash; the string the model writes when it wants
+            this one. Match it exactly in your code later.</li>
+          <li><b>description</b> &mdash; the only thing the model will ever
+            read about what your function does. It never sees your Dart.</li>
+          <li><b>parameters</b> &mdash; the arguments, written as JSON Schema:
+            <code>'type': 'object'</code>, one entry under
+            <code>properties</code> per argument, and <code>required</code>
+            listing the ones it isn't allowed to leave out.</li>
+        </ul>
+      </div>
+      <p class="file"><span>new file</span> <code>lib/expenses/expense_tools.dart</code></p>
+      <p>Start with one function, and nothing that runs it.</p>
+<pre><button class="copy">copy</button>import 'package:flutter_edge_ai/flutter_edge_ai.dart';
+
+/// The functions the model is allowed to call.
+abstract final class ExpenseTools {
+  static const declarations = &lt;Tool&gt;[
+    Tool(
+      name: 'save_expense',
+      description:
+          'Record one thing the user spent money on. For "I spent 450 on '
+          'coffee" call it with amount 450 and item "coffee".',
+      parameters: {
+        'type': 'object',
+        'properties': {
+          'amount': {
+            'type': 'number',
+            'description': 'How much, as a plain number. No currency symbol.',
+          },
+          'item': {
+            'type': 'string',
+            'description': 'What it was for, in one or two words.',
+          },
+        },
+        'required': ['amount', 'item'],
+      },
+    ),
+  ];
+}</pre>      <p>Now read the description again, because it's the part that decides
+        whether any of this works.</p>
+      <p>It isn't a comment for the next developer. It's documentation for a
+        reader who will never see your code, has no way to ask a follow-up
+        question, and gets one shot at deciding whether this is the function
+        it wants. That makes it <strong>a prompt, not a comment</strong>. You
+        can change how this app behaves by rewording that string, with no
+        retraining and nothing to configure &mdash; and when an agent does
+        something daft, it's the first place to look.</p>
+      <p>Which is why there's a worked example inside it: <em>&ldquo;I spent
+        450 on coffee&rdquo; &rarr; amount 450, item &ldquo;coffee&rdquo;</em>.
+        A 2&nbsp;GB model matches a literal example far more reliably than it
+        reasons about an abstraction, so give it one.</p>
+      <p>The little descriptions on each argument are prompts too, and they
+        earn their keep. <code>'No currency symbol'</code> is in there because
+        without it the amount comes back as <code>&quot;Rs 450&quot;</code>,
+        and <code>'in one or two words'</code> is there because otherwise the
+        item is a whole sentence and your ledger reads like a diary.</p>
       <div class="note cool">
-        <p>It's slow the first time and instant after that. The
-        <code>_model ??=</code> is what does it: load the weights once, reuse
-        them everywhere.</p>
+        <p>Nothing runs yet, and nothing will until step 4. All you have is
+        a description of a function, sitting in a list. That's genuinely all a
+        tool is at this stage.</p>
       </div>
-      <div class="prove">
-        <div class="q">The app opens without asking you to download anything.</div>
-      </div>
+
     </div>
 
     <div class="step" id="s2">
       <div class="step-head">
         <div class="badge">2</div>
-        <div><h3>Open a chat and stream a reply</h3></div>
-        <span class="mins">7 min</span>
+        <div><h3>Run the call</h3></div>
+        <span class="mins">5 min</span>
       </div>
-      <p>In <code>lib/screens/chat_screen.dart</code>, open the conversation:</p>
-      <pre><button class="copy">copy</button>final model = await GemmaService.loadModel();
-final chat = await model.openChat(
-  // Without this the chat assumes an older Gemma prompt format.
-  modelType: ModelType.gemma4,
-  supportImage: true,
-  temperature: 0.7,
-  topK: 40,
-  topP: 0.9,
-  systemInstruction: GemmaService.chatInstruction,
-);</pre>
-      <p><code>modelType: ModelType.gemma4</code> is the one people miss. Leave
-        it out and the chat assumes an older Gemma prompt format &mdash; it
-        still answers, just worse, and nothing tells you why.</p>
-      <p>Now send a message and read the stream:</p>
-      <pre><button class="copy">copy</button>await chat.addQueryChunk(Message.text(text: text, isUser: true));
+      <div class="concept">
+        <p class="label">What arrives when the model &ldquo;calls&rdquo; something</p>
+        <p>In a moment you'll hand the library a callback, and every time the
+          model asks for a function it gives you one
+          <code>FunctionCallResponse</code>. Two fields matter:</p>
+        <ul>
+          <li><b><code>call.name</code></b> &mdash; a <code>String</code>. The
+            name the model wrote. It usually matches one of yours.</li>
+          <li><b><code>call.args</code></b> &mdash; a
+            <code>Map&lt;String, Object?&gt;</code>, decoded from JSON the
+            model generated. Nothing has checked it against your schema.</li>
+        </ul>
+        <p>That last point is the one to hold on to. The model is a text
+          generator. It writes something shaped like a call, and your code
+          receives whatever it wrote &mdash; which is <em>usually</em> what
+          you asked for and occasionally isn't. So the function below treats
+          its own arguments the way you'd treat a form submitted by a
+          stranger.</p>
+        <p>What you <em>return</em> matters just as much: that map goes back
+          into the conversation as this function's result, and the model reads
+          it before deciding what to do next. It isn't a log line. It's the
+          next thing the model sees.</p>
+      </div>
+      <p class="file"><span>edit</span> <code>lib/expenses/expense_tools.dart</code> — add this inside the class</p>
+      <p>So here is the thing that does the actual work:</p>
+<pre><button class="copy">copy</button>  /// Runs one call and never throws.
+  static Future&lt;Map&lt;String, dynamic&gt;&gt; run(
+    FunctionCallResponse call,
+    ExpenseStore store,
+  ) async {
+    try {
+      switch (call.name) {
+        case 'save_expense':
+          final amount = parseAmount(call.args['amount']);
+          final item = '${call.args['item'] ?? ''}'.trim();
+          if (amount == null) {
+            return {'error': "I couldn't read an amount from that"};
+          }
+          if (item.isEmpty) return {'error': 'No idea what that was for'};
+          final e = await store.add(amount, item);
+          if (e == null) return {'error': 'That did not look like a purchase'};
+          return {'saved': e.item, 'amount': e.money, 'total': store.count};
 
-await for (final response in chat.generateChatResponseAsync()) {
-  if (!mounted) return;
-  if (response is TextResponse) {
-    setState(() =&gt; reply.text += response.token);
+        default:
+          return {'error': 'There is no tool called ${call.name}'};
+      }
+    } on Exception catch (e) {
+      return {'error': 'That did not work: $e'};
+    }
   }
-}</pre>
-      <p>Two calls, and that's your chat working.
-        <code>addQueryChunk</code> adds your message to the conversation, and
-        <code>generateChatResponseAsync</code> streams the answer back a token
-        at a time.</p>
-      <div class="prove">
-        <div class="q">Type "hello" and words appear one at a time.</div>
+
+  /// The model sends `450`, and also `"450"`, and sometimes `"Rs. 450"`.
+  static double? parseAmount(Object? raw) {
+    if (raw is num) return raw.toDouble() &gt; 0 ? raw.toDouble() : null;
+    final m = RegExp(r'\d[\d,]*(?:\.\d+)?').firstMatch('$raw');
+    if (m == null) return null;
+    final v = double.tryParse(m.group(0)!.replaceAll(',', ''));
+    return (v != null &amp;&amp; v &gt; 0) ? v : null;
+  }</pre>      <p>And one import at the top of the file:</p>
+<pre><button class="copy">copy</button>import 'expense_store.dart';</pre>      <p>It's a switch statement. That's the whole mechanism &mdash; there is
+        no magic between the model naming a function and your Dart running
+        one. Two details are worth slowing down for.</p>
+      <p><strong>It returns errors, it doesn't throw them.</strong> If a tool throws, the turn dies and the model never finds out what went wrong, so it can't tell you either &mdash; you get silence and a spinner. An <code>error</code> key goes back into the conversation, and the model can say something useful about it.</p>
+      <p><strong>And <code>parseAmount</code> is not as dull as it looks.</strong> The arguments come back as JSON, so an amount arrives as a number most of the time and as a string the rest of the time. The obvious fix is to strip everything that isn't a digit &mdash; which turns <code>"Rs. 450"</code> into <code>".450"</code>, and that parses perfectly happily as <strong>0.45</strong>. A thousand-fold error that nothing downstream would ever catch. So pull out the first run of characters that actually looks like a number, and return <code>null</code> rather than a guess.</p>
+      <div class="note red">
+        <p>This is the shape of the whole workshop. The model isn't malicious or broken; it's doing something reasonable with a photograph, and the consequences land in your data. Every guard you write from here on is ordinary defensive Dart.</p>
       </div>
+
     </div>
 
     <div class="step" id="s3">
       <div class="step-head">
         <div class="badge">3</div>
-        <div><h3>Show it a photo</h3></div>
-        <span class="mins">8 min</span>
+        <div><h3>Open a chat, and hand it the tools</h3></div>
+        <span class="mins">4 min</span>
       </div>
-      <p>Take a picture:</p>
-      <pre><button class="copy">copy</button>final file = await _picker.pickImage(
-  source: ImageSource.camera,
-  maxWidth: 1024,
-);
-if (file == null) return;
-final bytes = await file.readAsBytes();
-setState(() =&gt; _image = bytes);</pre>
-      <p>Then send the bytes instead of just text:</p>
-      <pre><button class="copy">copy</button>await chat.addQueryChunk(
-  image == null
-      ? Message.text(text: text, isUser: true)
-      : Message.withImage(text: text, imageBytes: image, isUser: true),
-);</pre>
-      <p><code>Message.withImage</code> instead of <code>Message.text</code>.
-        Nothing else changes, because you loaded the model with
-        <code>supportImage: true</code> back in step 1.</p>
-      <div class="note warm">
-        <p><strong>One image per message.</strong> That's
-        <code>maxNumImages: 1</code> from step 1. Raise it and the context fills
-        up fast &mdash; a photo costs a lot of tokens.</p>
+      <div class="concept">
+        <p class="label">Model, chat, instruction &mdash; three different things</p>
+        <p>They're easy to blur together, and the whole of this step is about
+          which one you're configuring.</p>
+        <ul>
+          <li><b>The model</b> is the 2.6&nbsp;GB of weights sitting on the
+            device. Loading it is slow and expensive, so the app does it once
+            and shares it.</li>
+          <li><b>A chat</b> is one conversation running on top of that model
+            &mdash; its own history, its own tools, its own settings. It costs
+            almost nothing. A screen opens one, uses it, closes it.</li>
+          <li><b>The system instruction</b> is a block of text pinned to the
+            top of that conversation, ahead of anything the user types. The
+            user never sees it. It's where standing orders go: what this
+            assistant is for, and what it should do in situations you can
+            predict.</li>
+        </ul>
+        <p>So the tools you declared in step 1 get attached <em>here</em>, to
+          the conversation &mdash; not to the model. Another screen could open
+          its own chat on the same weights with completely different
+          functions.</p>
       </div>
-      <p>The app has a thinking mode too, where the model shows its reasoning
-        before it answers. It's one argument &mdash;
-        <code>enableThinking: true</code> &mdash; and a
-        <code>ThinkingResponse</code> to handle alongside
-        <code>TextResponse</code>. Worth a look afterwards.</p>
+      <p class="file"><span>edit</span> <code>lib/screens/expense_screen.dart</code> — the <code>STEP 3</code> comment in <code>_start()</code></p>
+      <p>Replace the plain <code>openChat</code> call with this one:</p>
+<pre><button class="copy">copy</button>      final chat = await GemmaService.instance.openChat(
+        tools: ExpenseTools.declarations,
+        supportImage: true,
+        systemInstruction:
+            'You keep a running record of what the user spends.\n'
+            '- When they mention a purchase, call save_expense.\n'
+            '- Always call a tool rather than describing what you would do.',
+        temperature: 0.2,
+      );</pre>      <p>And the import:</p>
+<pre><button class="copy">copy</button>import 'package:tally/expenses/expense_tools.dart';</pre>      <p><code>supportImage: true</code> goes in now, even though you don't
+        take a photograph until step 6. Media flags are decided when the
+        weights load, so changing one later closes the model and loads it
+        again &mdash; 2.6&nbsp;GB read off the disk, while thirty people
+        watch.</p>
+      <p><code>temperature</code> is how adventurous the model is allowed to
+        be. Generating text means repeatedly picking the next token, and
+        temperature decides how often it picks something other than the
+        likeliest candidate. High (0.7&ndash;1.0) is for writing, where you
+        want variety and surprise. This app reads numbers off a photograph
+        and does arithmetic with them, so you want the likeliest answer every
+        single time: <strong>0.2</strong>.</p>
+      <p>And that last instruction line looks like filler and isn't. A small
+        model's favourite failure is to <em>narrate</em> &mdash; &ldquo;Sure,
+        I've saved that for you!&rdquo; &mdash; with no call behind it and
+        nothing in your ledger. Spell it out.</p>
+      <div class="note cool">
+        <p>Two more arguments are set for you inside
+        <code>lib/gemma/gemma_service.dart</code>, and both are easy to lose a
+        morning to. <code>supportsFunctionCalls: tools.isNotEmpty</code> turns
+        the feature on at all. And <code>modelType: ModelType.gemma4</code>
+        tells the library which prompt format this model expects &mdash; every
+        family wraps the conversation in its own special tokens, and Gemma 4's
+        are not the ones an older Gemma uses. Get it wrong and the chat still
+        answers you in sentences. It just never calls anything, and nothing
+        anywhere says why.</p>
+      </div>
       <div class="prove">
-        <div class="q">Photograph something on your desk and ask what it is.</div>
+        <div class="q">Hot restart. The app still loads, and sending still does nothing &mdash; <code>_send</code> is empty.</div>
       </div>
+
     </div>
 
     <div class="step" id="s4">
       <div class="step-head">
         <div class="badge">4</div>
-        <div><h3>Let it call your code</h3></div>
-        <span class="mins">12 min</span>
+        <div><h3>Send a message and run the loop</h3></div>
+        <span class="mins">6 min</span>
       </div>
-      <p>Open <code>lib/screens/tools_screen.dart</code>. First you declare
-        what the model is allowed to do:</p>
-      <pre><button class="copy">copy</button>const _tools = [
-  Tool(
-    name: &#x27;add_task&#x27;,
-    description: &#x27;Add a task to the to-do list.&#x27;,
-    parameters: {
-      &#x27;type&#x27;: &#x27;object&#x27;,
-      &#x27;properties&#x27;: {
-        &#x27;title&#x27;: {&#x27;type&#x27;: &#x27;string&#x27;, &#x27;description&#x27;: &#x27;What needs doing.&#x27;},
-      },
-      &#x27;required&#x27;: [&#x27;title&#x27;],
-    },
-  ),
-  Tool(
-    name: &#x27;list_tasks&#x27;,
-    description: &#x27;Return every task on the to-do list.&#x27;,
-    // No arguments, but still a schema. Leaving parameters out makes
-    // generation fail with &quot;Failed to start streaming (code: 13)&quot;.
-    parameters: {&#x27;type&#x27;: &#x27;object&#x27;, &#x27;properties&#x27;: &lt;String, dynamic&gt;{}},
-  ),
-];</pre>
-      <p>Read that comment on <code>list_tasks</code> twice. <strong>A tool with
-        no arguments still needs the whole schema.</strong> Leave
-        <code>parameters</code> out and generation fails with
-        <code>Failed to start streaming (code: 13)</code>, which tells you
-        nothing at all.</p>
-      <p>Now run the loop:</p>
-      <pre><button class="copy">copy</button>await for (final response in chat.generateChatResponseWithTools(
-  onToolCall: (call) {
-    setState(() =&gt; _log.add(&#x27;-&gt; ${call.name}(${call.args})&#x27;));
-    return _runTool(call);
-  },
-  maxToolTurns: 5,
-  isCancelled: () =&gt; !mounted,
-)) {
-  if (response is TextResponse) {
-    setState(() =&gt; _log.last += response.token);
-  }
-}</pre>
-      <p>The model never runs anything itself. It sends back a name and some
-        arguments, your code runs the function, the result goes back to the
-        model, and round it goes until it answers in words.
-        <code>maxToolTurns</code> is there to stop it. Without a limit, a
-        confused model and a vague description can keep each other going
-        forever.</p>
-      <p>The function doing the real work is just a switch statement:</p>
-      <pre><button class="copy">copy</button>Map&lt;String, dynamic&gt; _runTool(FunctionCallResponse call) {
-  switch (call.name) {
-    case &#x27;add_task&#x27;:
-      final title = &#x27;${call.args[&#x27;title&#x27;]}&#x27;.trim();
-      if (title.isEmpty) return {&#x27;error&#x27;: &#x27;No title given&#x27;};
-      setState(() =&gt; _tasks.add(title));
-      return {&#x27;added&#x27;: title, &#x27;total&#x27;: _tasks.length};
+      <div class="concept">
+        <p class="label">One message, several round trips</p>
+        <p>You might expect sending a message to be one request and one
+          answer. With tools it isn't. A single sentence from the user can
+          take several passes, and the library calls each pass a
+          <strong>tool turn</strong>:</p>
+        <ul>
+          <li>You add the user's message to the conversation.</li>
+          <li>The model reads it, along with your system instruction and every
+            tool description, and produces either words or a call.</li>
+          <li>If it's a call, your <code>onToolCall</code> runs the real
+            function and returns a map.</li>
+          <li>That map goes back into the conversation, the model reads it,
+            and we're back at the top &mdash; another call, or finally some
+            words.</li>
+        </ul>
+        <p>One receipt can go round that loop a dozen times. You watch it
+          happen through a stream: a <code>FunctionCallResponse</code> each
+          time it picks a function, and <code>TextResponse</code> tokens if it
+          ends up talking.</p>
+      </div>
+      <p class="file"><span>edit</span> <code>lib/screens/expense_screen.dart</code> — the whole of <code>_send()</code></p>
+<pre><button class="copy">copy</button>  Future&lt;void&gt; _send() async {
+    final chat = _chat;
+    final text = _input.text.trim();
+    if (chat == null || _busy || text.isEmpty) return;
 
-    case &#x27;list_tasks&#x27;:
-      return {&#x27;tasks&#x27;: _tasks};
+    _input.clear();
+    setState(() {
+      _busy = true;
+      _calls.clear();
+      _said = '';
+    });
 
-    default:
-      return {&#x27;error&#x27;: &#x27;No tool called ${call.name}&#x27;};
-  }
-}</pre>
-      <div class="note cool">
-        <p><strong>Don't let a tool throw.</strong> Return an
-        <code>error</code> key instead. If it throws, the turn dies and the
-        model never finds out what went wrong, so it can't tell you either.</p>
+    final done = &lt;String&gt;[];
+    try {
+      await chat.addQueryChunk(Message.text(text: text, isUser: true));
+
+      await for (final r in chat.generateChatResponseWithTools(
+        maxToolTurns: 16,
+        isCancelled: () =&gt; !mounted,
+        onToolCall: (call) async {
+          final result = await ExpenseTools.run(call, _store);
+          done.add(_say(call.name, result));
+          return result;
+        },
+      )) {
+        if (!mounted) return;
+        if (r is FunctionCallResponse) {
+          setState(() =&gt; _calls.add('${r.name}(${_args(r.args)})'));
+        }
+      }
+    } catch (e) {
+      done.add('That did not work: $e');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _said = done.isEmpty
+              ? "I can't do that one. Tell me what you spent."
+              : done.join('  ');
+        });
+      }
+    }
+  }</pre>      <p>Then paste this underneath it. It's the app's own wording for what each tool did, and it grows twice before the end:</p>
+<pre><button class="copy">copy</button>  String _say(String tool, Map&lt;String, dynamic&gt; r) {
+    if (r['error'] != null) return '${r['error']}.';
+    switch (tool) {
+      case 'save_expense':
+        return '${r['saved']} ${rs(num.tryParse('${r['amount']}') ?? 0)}';
+      default:
+        return 'Done.';
+    }
+  }</pre>      <p><code>addQueryChunk</code> is what puts the user's message into the
+        conversation. <code>generateChatResponseWithTools</code> is the loop
+        from the box above, and the <code>await for</code> is you watching it
+        go round.</p>
+      <p><code>maxToolTurns: 16</code> is the ceiling on those passes.
+        Generous, because a receipt is a dozen lines and every line is its own
+        call &mdash; but it has to be <em>there</em>. Without a limit, a
+        confused model and a woolly description will keep each other going
+        until the battery does.</p>
+      <p><code>isCancelled: () =&gt; !mounted</code> is how you get out. Somebody will navigate away in the middle of a receipt.</p>
+      <div class="note warm">
+        <p>Notice what <code>_said</code> is built from. Every word the user reads comes out of <code>done</code> &mdash; the app's record of what its own tools actually did. None of it is the model's prose. A model that narrates its own actions will cheerfully tell you it saved something it didn't, and in a ledger that's worse than useless.</p>
       </div>
       <div class="prove">
-        <div class="q">Say "add milk to my list", then "what's on my list?" &mdash; two different tools, one after the other.</div>
+        <div class="q">Hot restart and type <strong>I spent 450 on coffee</strong>. <code>&rarr; save_expense(amount: 450, item: coffee)</code> appears, and Rs&nbsp;450 lands in the list. <strong>That is an agent.</strong> Everything after this is making it trustworthy.</div>
       </div>
+
     </div>
 
     <div class="step" id="s5">
       <div class="step-head">
         <div class="badge">5</div>
-        <div><h3>Now break it on purpose</h3></div>
-        <span class="mins">2 min</span>
+        <div><h3>Two more functions</h3></div>
+        <span class="mins">4 min</span>
       </div>
-      <p>Change no logic. Only this line:</p>
-      <pre><button class="copy">copy</button>description: &#x27;Add a task to the to-do list.&#x27;,</pre>
-      <p>Give <code>add_task</code> the description that belongs to
-        <code>list_tasks</code>. Hot restart, and ask it to add something.</p>
-      <p><strong>It calls the wrong function.</strong> Every line of your Dart
-        is still correct.</p>
-      <p>That description isn't a comment for the next developer. It's the only
-        thing the model ever reads about your function, so it's really a prompt.
-        Reword it and the behaviour changes, with no retraining and no settings
-        to adjust. When an agent does something daft, this is the first place to
-        look.</p>
-      <p>Put it back, and this time make it better:</p>
-      <pre><button class="copy">copy</button>description: &#x27;Add a task to the to-do list. Use this whenever the user &#x27;
-    &#x27;says they need to do something, or asks you to remember a task. &#x27;
-    &#x27;For &quot;remind me to call Priya&quot; the title is &quot;call Priya&quot;.&#x27;,</pre>
+      <div class="concept">
+        <p class="label">Why the menu stays short</p>
+        <p>Every tool description you write is sent to the model in full, on
+          every single turn, whether or not it's relevant. They cost context
+          and they cost attention: picking the right one out of four is easy,
+          out of forty is not, and a small model gets noticeably worse as the
+          list grows.</p>
+        <p>So the aim isn't one function per thing a user might say. It's the
+          smallest set of functions that covers everything &mdash; which is
+          why the next one, <code>total_spent</code>, answers both
+          &ldquo;how much have I spent&rdquo; and &ldquo;how much on
+          coffee&rdquo; instead of being split in two.</p>
+      </div>
+      <p class="file"><span>edit</span> <code>lib/expenses/expense_tools.dart</code> — two more declarations, two more cases</p>
+      <p>One function can file an expense but can't answer a question. Add these to <code>declarations</code>, after <code>save_expense</code>:</p>
+<pre><button class="copy">copy</button>    Tool(
+      name: 'list_expenses',
+      description:
+          'Show what has been spent recently. Use for "what have I spent", '
+          '"show my expenses", "what did I buy".',
+      parameters: {
+        'type': 'object',
+        'properties': &lt;String, dynamic&gt;{},
+        'required': &lt;String&gt;[],
+      },
+    ),
+
+    Tool(
+      name: 'total_spent',
+      description:
+          'Add up spending. Use for "how much have I spent". If they ask '
+          'about one thing — "how much on coffee" — pass item "coffee". '
+          'Leave item out for the overall total.',
+      parameters: {
+        'type': 'object',
+        'properties': {
+          'item': {
+            'type': 'string',
+            'description': 'Optional. Only count expenses matching this word.',
+          },
+        },
+        'required': &lt;String&gt;[],
+      },
+    ),</pre>      <p>And the two cases, in <code>run</code> above <code>default:</code></p>
+<pre><button class="copy">copy</button>        case 'list_expenses':
+          final recent = store.recent();
+          return {
+            'count': recent.length,
+            'entries': [for (final e in recent) '${e.item} ${e.money}'],
+          };
+
+        case 'total_spent':
+          final item = '${call.args['item'] ?? ''}'.trim();
+          if (item.isEmpty) {
+            return {'total': store.total.toStringAsFixed(0), 'of': 'everything'};
+          }
+          return {
+            'total': store.totalMatching(item).toStringAsFixed(0),
+            'of': item,
+            'count': store.matching(item).length,
+          };</pre>      <p>Two more branches in <code>_say</code>, in the screen:</p>
+<pre><button class="copy">copy</button>      case 'list_expenses':
+        final n = r['count'] as int? ?? 0;
+        return n == 0 ? 'Nothing recorded yet.' : 'Showing your last $n.';
+      case 'total_spent':
+        final of = r['of'];
+        final t = rs(num.tryParse('${r['total']}') ?? 0);
+        return of == 'everything' ? '$t altogether.' : '$t on $of.';</pre>      <p>And one line in the system instruction:</p>
+<pre><button class="copy">copy</button>'- When they ask what they have spent, call list_expenses or '
+'total_spent.\n'</pre>      <div class="note warm">
+        <p><strong>A tool with no arguments still needs the whole
+        schema.</strong> <code>list_expenses</code> takes nothing, so leaving
+        <code>parameters</code> out looks obviously right. Do it and
+        generation fails with <code>Failed to start streaming (code: 13)</code>,
+        which tells you precisely nothing and sends you looking in the wrong
+        place for an hour. Empty <code>properties</code>, empty
+        <code>required</code>, both still present.</p>
+      </div>
+      <p><code>total_spent</code> shows the other half of the schema: an
+        <em>optional</em> argument is simply one that appears in
+        <code>properties</code> and not in <code>required</code>. The model
+        may fill it in or leave it out, which is why the Dart starts by
+        checking whether <code>item</code> is empty. One function, two
+        questions, one fewer thing on the menu.</p>
       <div class="prove">
-        <div class="q">Same code, two different behaviours.</div>
+        <div class="q">Ask <strong>how much have I spent on coffee</strong>. You get <code>&rarr; total_spent(item: coffee)</code> and a figure.</div>
       </div>
+
     </div>
 
     <div class="step" id="s6">
       <div class="step-head">
         <div class="badge">6</div>
+        <div><h3>Show it a receipt</h3></div>
+        <span class="mins">5 min</span>
+      </div>
+      <div class="concept">
+        <p class="label">A message that carries pixels</p>
+        <p>Gemma 4 is <em>multimodal</em>, which in practice means one thing:
+          a message can contain an image as well as words, and the model turns
+          that image into tokens the same way it turns your sentence into
+          tokens. From there it's all the same conversation. Nothing about
+          tools changes.</p>
+        <p>Tokens are worth a sentence of their own, because they are about to
+          become your constraint. A token is roughly a short piece of a word;
+          the model reads and writes in them, and a chat has a fixed
+          <strong>context window</strong> &mdash; 4,096 here &mdash; shared by
+          absolutely everything: your system instruction, all four tool
+          descriptions, the user's message, every call and every result, and
+          the picture. A photograph is expensive in tokens. Which is why the
+          code below shrinks it before it ever reaches the model.</p>
+      </div>
+      <p class="file"><span>edit</span> <code>lib/screens/expense_screen.dart</code> — <code>_attach()</code>, and three lines of <code>_send()</code></p>
+      <p>The camera button already exists; it calls an empty method. Fill it in:</p>
+<pre><button class="copy">copy</button>  Future&lt;void&gt; _attach() async {
+    final desktop = !kIsWeb &amp;&amp;
+        (Platform.isMacOS || Platform.isWindows || Platform.isLinux);
+    final picked = await _picker.pickImage(
+      source: desktop ? ImageSource.gallery : ImageSource.camera,
+      maxWidth: 1024,
+      maxHeight: 1024,
+      imageQuality: 85,
+    );
+    if (picked == null) return;
+    final bytes = await picked.readAsBytes();
+    if (mounted) setState(() =&gt; _receipt = bytes);
+  }</pre>      <p>That needs <code>dart:io</code> back at the top of the file:</p>
+<pre><button class="copy">copy</button>import 'dart:io';</pre>      <p>Now three changes in <code>_send</code>. Take the receipt at the top, and let the text be empty when there's a photograph:</p>
+<pre><button class="copy">copy</button>    final chat = _chat;
+    final receipt = _receipt;
+    var text = _input.text.trim();
+    if (chat == null || _busy || (text.isEmpty &amp;&amp; receipt == null)) return;
+    if (text.isEmpty) text = 'Here is a receipt. Record what is on it.';</pre>      <p>Clear it in the same <code>setState</code> that sets <code>_busy</code>:</p>
+<pre><button class="copy">copy</button>      _receipt = null;</pre>      <p>And send the bytes instead of just the words:</p>
+<pre><button class="copy">copy</button>      await chat.addQueryChunk(
+        receipt == null
+            ? Message.text(text: text, isUser: true)
+            : Message.withImage(text: text, imageBytes: receipt, isUser: true),
+      );</pre>      <p><code>Message.withImage</code> instead of
+        <code>Message.text</code>. That is the entire difference, and it works
+        because you opened the chat with <code>supportImage: true</code> back
+        in step 3.</p>
+      <p><code>maxWidth: 1024</code> is not cosmetic, for the reason in the
+        box above. Downscale at the picker, where it's one argument, rather
+        than discovering the context is full halfway down a receipt.</p>
+      <p>Last, the model needs to know how to read a bill. Add these to the system instruction:</p>
+<pre><button class="copy">copy</button>            '- When they send a receipt, call save_expense once for every '
+            'LINE ITEM on it. Tax or VAT is a line item too.\n'
+            '- A receipt line has several numbers: quantity, unit rate, then '
+            'the amount. Use the LAST number on the line, the one in the '
+            'Amount column. Quantity is a small whole number and is never '
+            'the amount.\n'
+            '- A number on its own line, such as after "Total Items", is a '
+            'count of things, not money. It belongs to no line item.\n'
+            '- Never save SubTotal, Total, Grand Total, Total Items or any '
+            'other summary row as an expense. Those are arithmetic, not '
+            'purchases.\n'</pre>      <p>One more, back in <code>expense_tools.dart</code>. The description you wrote in step 1 only knows about someone typing a sentence, so widen it:</p>
+      <p class="file"><span>edit</span> <code>lib/expenses/expense_tools.dart</code> &mdash; <code>save_expense</code>'s description</p>
+<pre><button class="copy">copy</button>          'Record one thing the user spent money on. For "I spent 450 on '
+          'coffee" call it with amount 450 and item "coffee".\n'
+          'On a receipt, call this once per line: a receipt listing '
+          'CHICKEN MOMO 300.00 and COKE 87.61 is two calls, not one. '
+          'Tax or VAT is its own line too, so the lines add up to the '
+          'grand total.',</pre>
+      <p>That is the same lever as the system instruction, pointed at one function instead of the conversation. The model reads a tool's description every time it considers calling it, so the place to say &ldquo;a receipt means many of these&rdquo; is right there, next to the function it means.</p>
+      <p>The column rule is there because a till receipt has three columns of numbers &mdash; quantity, rate, amount &mdash; and nothing on the paper says which one you want. The line below it matters too: the model reads top to bottom, so a stray number underneath a row gets attached to that row. The first time I ran this, a plate of chicken momos cost Rs&nbsp;6. Six was the item count, printed on the next line.</p>
+      <div class="note warm">
+        <p><strong>Vision and function calling in the same conversation is the unusual part.</strong> Nearly every example shows you one or the other: a chat that can see, or a chat that can call your code. One chat with <code>supportImage</code> <em>and</em> <code>tools</code> is what lets the model read the paper and act on what it read, in a single turn.</p>
+      </div>
+      <div class="prove">
+        <div class="q">Photograph a real bill &mdash; paper, not a screen. The lines land one at a time, each with its own <code>save_expense</code> call.</div>
+      </div>
+      <div class="note red">
+        <p><strong>And it will get something wrong.</strong> Mine saved <code>Grand Total</code> as though it were a dish, so the ledger counted the whole meal twice and the total came out at Rs&nbsp;2,100 for a Rs&nbsp;1,300 lunch. That's the last step, and it is not a prompting problem.</p>
+      </div>
+
+    </div>
+
+    <div class="step" id="s7">
+      <div class="step-head">
+        <div class="badge">7</div>
+        <div><h3>Don't trust what it read</h3></div>
+        <span class="mins">6 min</span>
+      </div>
+      <div class="concept">
+        <p class="label">Model output is untrusted input</p>
+        <p>This is the step people skip, and it's the one that decides whether
+          what you've built is a demo or a thing you'd actually use.</p>
+        <p>You already know how to treat a form a stranger filled in: you
+          don't trust the values, you validate them, and you reject the ones
+          that can't be right. A model's output is the same kind of thing. It
+          arrives in a well-defined shape, it's usually correct, and it is
+          never <em>guaranteed</em> correct &mdash; so the rules about what
+          counts as valid have to live in your code, where they run every
+          time, rather than in a sentence asking the model nicely.</p>
+      </div>
+      <p>Three things go wrong on one photograph, and none of them is the model misbehaving:</p>
+      <ul class="goals">
+        <li><b>Summary rows get saved as purchases.</b> On the paper,
+          <code>SUBTOTAL 1,154.00</code> and <code>CHICKEN MOMO 300.00</code>
+          are the same shape. Nothing distinguishes them except knowing what a
+          subtotal is.</li>
+        <li><b>A line gets read twice.</b> Two calls with the same name and the
+          same amount look exactly like two purchases.</li>
+        <li><b>A number comes from the wrong column.</b> It's still a number,
+          and it's still in roughly the right place.</li>
+      </ul>
+      <p>You can ask it not to, and it will mostly comply. Mostly, in a ledger, is the same as broken. So the app decides.</p>
+      <p class="file"><span>new file</span> <code>lib/expenses/receipt_turn.dart</code></p>
+<pre><button class="copy">copy</button>import 'expense.dart';
+
+/// What one turn did, so the app can check the model's work.
+///
+/// A receipt arrives as a dozen separate tool calls with no connection
+/// between them. Collecting them lets us do two things the model cannot be
+/// trusted to do itself: refuse a line twice, and compare the lines against
+/// the total printed on the receipt.
+class ReceiptTurn {
+  final List&lt;Expense&gt; saved = [];
+  final List&lt;String&gt; skipped = [];
+
+  double get sum =&gt; saved.fold(0, (s, e) =&gt; s + e.amount);
+
+  bool alreadyHave(String item, double amount) =&gt; saved.any((e) =&gt;
+      e.item.toLowerCase() == item.toLowerCase() &amp;&amp;
+      (e.amount - amount).abs() &lt; 0.005);
+}</pre>      <p class="file"><span>edit</span> <code>lib/expenses/expense_tools.dart</code> — the list the app refuses</p>
+<pre><button class="copy">copy</button>  /// Lines that appear on a receipt but are not things you bought.
+  ///
+  /// Matched on the whole name, not as a substring, so VAT and TAX — which
+  /// are real money — still get through.
+  static const _notAPurchase = {
+    'total', 'subtotal', 'sub total', 'grand total', 'total items',
+    'items', 'item total', 'net total', 'gross total', 'net', 'gross',
+    'amount', 'amount due', 'amount paid', 'balance', 'balance due',
+    'change', 'cash', 'card', 'payment', 'paid', 'tendered',
+    'qty', 'quantity', 'bill', 'invoice', 'tax invoice', 'round off',
+    'rounding', 'no of guests', 'table', 'bill no', 'pan no',
+  };
+
+  static String _normalise(String s) =&gt; s
+      .toLowerCase()
+      .replaceAll(RegExp(r'[^a-z0-9 ]'), ' ')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+
+  /// True when this looks like a summary row rather than a purchase.
+  static bool isSummaryLine(String item) {
+    final n = _normalise(item);
+    if (n.isEmpty) return true;
+    if (_notAPurchase.contains(n)) return true;
+    // "TOTAL ITEMS 6", "GRAND TOTAL :" and friends.
+    return _notAPurchase.any((w) =&gt; n == w || n.startsWith('$w '));
+  }</pre>      <p>Note what <code>isSummaryLine</code> does <em>not</em> do: it never
+        asks whether the name <em>contains</em> one of those words. Match on
+        substrings and <code>CASHEW NUTS</code> goes in the bin because it
+        contains &ldquo;cash&rdquo;, and so does <code>CARDAMOM TEA</code>,
+        which contains &ldquo;card&rdquo;. Whole name, or the first word
+        followed by a space &mdash; enough for <code>TOTAL ITEMS 6</code> and
+        <code>GRAND TOTAL :</code>, and nothing more.</p>
+      <p>Now give <code>run</code> the turn, and the two refusals. Change the signature:</p>
+<pre><button class="copy">copy</button>  static Future&lt;Map&lt;String, dynamic&gt;&gt; run(
+    FunctionCallResponse call,
+    ExpenseStore store,
+    ReceiptTurn turn,
+  ) async {</pre>      <p>And in the <code>save_expense</code> case, after the two existing checks and before <code>store.add</code>:</p>
+<pre><button class="copy">copy</button>          // Two things the model gets wrong and the app can simply refuse.
+          if (isSummaryLine(item)) {
+            turn.skipped.add(item);
+            return {
+              'skipped': item,
+              'why': 'that is a summary line, not a purchase',
+            };
+          }
+          if (turn.alreadyHave(item, amount)) {
+            turn.skipped.add(item);
+            return {'skipped': item, 'why': 'already recorded on this receipt'};
+          }</pre>      <p>Then record what did get saved, by changing the line that returns:</p>
+<pre><button class="copy">copy</button>          final e = await store.add(amount, item);
+          if (e == null) return {'error': 'That did not look like a purchase'};
+          turn.saved.add(e);
+          return {'saved': e.item, 'amount': e.money, 'total': store.count};</pre>      <p>The fourth and last function is the honest one. Add the declaration:</p>
+<pre><button class="copy">copy</button>    Tool(
+      name: 'check_total',
+      description:
+          'After saving every line of a receipt, call this once with the '
+          'grand total printed on it. Do NOT save the grand total as an '
+          'expense — this is how you report it.',
+      parameters: {
+        'type': 'object',
+        'properties': {
+          'amount': {
+            'type': 'number',
+            'description': 'The grand total printed on the receipt.',
+          },
+        },
+        'required': ['amount'],
+      },
+    ),</pre>      <p>and the case:</p>
+<pre><button class="copy">copy</button>        case 'check_total':
+          // The model read a dozen numbers off a photograph. One of them is
+          // eventually going to be wrong, and a ledger that is quietly wrong
+          // is worse than one that admits it.
+          final claimed = parseAmount(call.args['amount']);
+          if (claimed == null) return {'error': 'No total to check against'};
+          final diff = (turn.sum - claimed).abs();
+          return {
+            'receipt_says': claimed.toStringAsFixed(2),
+            'lines_add_to': turn.sum.toStringAsFixed(2),
+            'agrees': diff &lt; 0.5,
+            'out_by': diff.toStringAsFixed(2),
+          };</pre>      <p>That gives the model somewhere to put the grand total that isn't the ledger. It reads the number off the paper, your code adds up what it actually saved, and the two get compared. When they disagree, the app says so.</p>
+      <p class="file"><span>edit</span> <code>lib/screens/expense_screen.dart</code> — make the turn, pass it, report it</p>
+      <p>In <code>_send</code>, next to <code>final done = &lt;String&gt;[];</code></p>
+<pre><button class="copy">copy</button>    final turn = ReceiptTurn();</pre>      <p>pass it to the tool runner:</p>
+<pre><button class="copy">copy</button>          final result = await ExpenseTools.run(call, _store, turn);</pre>      <p>and extend <code>_say</code> &mdash; one line for the refusals, and the reconciliation:</p>
+<pre><button class="copy">copy</button>    if (r['skipped'] != null) return 'skipped ${r['skipped']}';</pre><pre><button class="copy">copy</button>      case 'check_total':
+        if (r['agrees'] == true) {
+          return 'Lines add up to the '
+              '${rs(num.tryParse('${r['receipt_says']}') ?? 0)} on the receipt.';
+        }
+        return 'Receipt says ${rs(num.tryParse('${r['receipt_says']}') ?? 0)} '
+            'but the lines come to ${rs(num.tryParse('${r['lines_add_to']}') ?? 0)} '
+            '— out by ${rs(num.tryParse('${r['out_by']}') ?? 0)}. Worth a look.';</pre>      <p>With the import:</p>
+<pre><button class="copy">copy</button>import 'package:tally/expenses/receipt_turn.dart';</pre>      <p>And one more line in the system instruction, so it knows to call it:</p>
+<pre><button class="copy">copy</button>'- When you have saved every line, call check_total once with the '
+'grand total printed on the receipt.\n'</pre>      <div class="note green">
+        <p>Look at what you actually just wrote: a set of strings, a
+        comparison, and a subtraction. No AI anywhere in it. That's the
+        point &mdash; the hard part of building on a model isn't the model,
+        it's deciding what your code will refuse to believe.</p>
+      </div>
+      <div class="prove">
+        <div class="q">Photograph the same bill again. You'll see <code>skipped Grand Total</code> in the call list, every real line in the ledger, and &ldquo;Lines add up to the Rs&nbsp;1,304 on the receipt.&rdquo;</div>
+      </div>
+
+    </div>
+
+    <div class="step" id="s8">
+      <div class="step-head">
+        <div class="badge">8</div>
         <div><h3>Turn the wifi off</h3></div>
         <span class="mins">2 min</span>
       </div>
-      <p>Airplane mode. Both toggles &mdash; wifi and mobile data.</p>
-      <p>Now photograph something and ask about it. Add a task. Ask what is on
-        your list.</p>
-      <p>It all keeps working. None of it was going anywhere in the first
-        place.</p>
-      <div class="prove">
-        <div class="q">Everything still works in airplane mode.</div>
+      <div class="concept">
+        <p class="label">What &ldquo;on-device&rdquo; was actually for</p>
+        <p>Everything you wrote today would also work against a hosted API,
+          with roughly the same code. This last step is the difference, and
+          it's worth thirty seconds of your attention rather than being a
+          party trick at the end.</p>
       </div>
+      <p>Airplane mode. Both toggles &mdash; wifi and mobile data.</p>
+      <p>Photograph a receipt. Ask what you've spent on coffee. Delete a line.</p>
+      <p>All of it still works, because none of it was going anywhere in the first place. Which matters more here than in most demos: a receipt is a picture of where you were, what you eat, and roughly what you earn. Nobody's server has a copy, because there is no server.</p>
+      <div class="note cool">
+        <p><code>git diff codelab-start main</code> is everything you just wrote, plus the tests. <code>main</code> is the finished app.</p>
+      </div>
+      <div class="prove">
+        <div class="q">Everything works with the radios off.</div>
+      </div>
+
     </div>
 
   </div>
@@ -841,7 +1389,7 @@ function drawBack(){
   g.fillStyle=F.ink3;g.font=disp('600 16px');
   g.fillText('Code',48,412);
   g.fillStyle=F.brick;g.font=mono('500 20px');
-  g.fillText('github.com/jakansha2001/gemma-on-device-demo',48,444);
+  g.fillText('github.com/jakansha2001/tally',48,444);
 
   if(DASHIMG.complete && DASHIMG.naturalWidth)
     g.drawImage(DASHIMG,838,350,108,111);
