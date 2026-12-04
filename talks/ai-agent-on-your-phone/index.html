@@ -14,28 +14,28 @@
  "(One line per card, don't read them out.) That trip to the server costs you in four ways. Latency: the user waits for the network before they see anything. Cost: you pay per token, so the more people use the feature, the bigger the bill. Privacy: whatever the user shared has left their phone. And availability: with no signal, the feature just doesn't work. (Optional) Quick show of hands, who has shipped a feature that stopped working the moment someone went offline?",
  "(Let them read it, then move on — don't explain the joke.) Every one of those four costs comes from the same thing: the request leaving the device. So the fix is not a better API. It is not making the call at all.",
  "(Say it slowly, then pause for about three seconds.) So what if the model lived inside your app? (The circle around \"inside\" is the edge of the device. It shows up again on the architecture slide.)",
- "What an agent is, in one line: a model that picks which of your functions to run. Land the third card hardest — the model has no hands. Everything it looks like it's doing is your Dart, running because it asked.",
  "So which model can actually run inside an app? Let me introduce Gemma.",
  "Gemma 4 comes in five sizes today. (There were four at launch in April. The 12B was added later.) The two on the left, E2B and E4B, are meant for phones, laptops and browsers. They have a 128K-token context and accept text, images and audio. The E stands for \"effective\". Per-Layer Embeddings keep their working memory close to that of a much smaller model. We're using E2B. (Don't spend long on the right-hand column.)",
  "(Step forward for this one.) In 2024, the smallest Gemma could only read text. Today, Gemma 4 E2B, the model in my demo, has 2.3 billion effective parameters, and it runs on a phone. It understands text, images and audio, and it was pre-trained on more than 140 languages. (Pause.) And it's quick. On an iPhone 17 Pro it starts replying in about a third of a second and writes 56.5 tokens a second. A token is a small piece of a word, so that's much faster than anyone can read. (Point at the cards.) You get similar speeds on a recent Android flagship, and an M4 Max MacBook Pro is nearly three times faster. These are Google's published numbers from the model card, so your own app will vary. (If asked about languages: Google says 35+ languages work out of the box, and it was pre-trained on 140+.)",
  "So the model exists and it's fast enough. Who actually needs it on the device? Four examples, and the right-hand side is the reason each one cannot simply call an API. Healthcare: summarising a consultation while it happens, because patient notes are not allowed to reach someone else's server. Field work: the technician is in a basement, on a rig, on a plane — there is no signal where the work is. Banking: reading an ID or a claim form from a photo, where the document never has to leave the customer's phone. Accessibility: describing what the camera is pointed at, which has to answer in the moment, on any connection. (Then move straight on to how it works.)",
  "So how does a Flutter app actually run this?",
  "Here's the whole stack, and all of it lives on the device. At the top is your Flutter app. Below it is flutter_edge_ai, the package you add, which handles models, chats and downloads. Then the LiteRT-LM engine package, which talks to the runtime through dart:ffi. Then LiteRT-LM itself, Google's runtime that also powers on-device AI in Chrome, Chromebook Plus and Pixel Watch. And at the bottom, the hardware. The good news is that you only write the top layer.",
- "flutter_edge_ai is a small core plus a set of optional packages. The green ones are what the demo uses: the core, the LiteRT-LM engine and speech. Every engine brings its own native libraries, so this keeps your app from shipping code it never uses. One warning from experience: the core doesn't register an engine by itself. If you forget to add one, everything compiles, and then it fails the first time you load a model. (If someone asks why they remember a different name: this package used to be called flutter_gemma. Same package, same author, renamed — and `dart fix --apply` renames the old symbols in your code.)",
+ "flutter_edge_ai is a small core plus a set of optional packages. The green ones are what the demo uses, and there are only two: the core and the LiteRT-LM engine. Every engine brings its own native libraries, so this keeps your app from shipping code it never uses. One warning from experience: the core doesn't register an engine by itself. If you forget to add one, everything compiles, and then it fails the first time you load a model. (If someone asks why they remember a different name: this package used to be called flutter_gemma. Same package, same author, renamed — and `dart fix --apply` renames the old symbols in your code.)",
  "Pick the file format before anything else. The demo uses .litertlm, LiteRT-LM's own format, and one file covers Android, iOS and desktop — the same download runs on all of them. The older .task format is MediaPipe's. It works on phones, but it will not load on macOS, Windows or Linux at all, and that matters more than it sounds: it means you cannot develop against it on your own laptop. (Don't read the ticks out. Point at the one red cross.)",
  "One more thing before the demo. Everything I am about to show runs Gemma 4, but the package is not a Gemma package. (Point at the three columns.) If you need tiny, there is SmolLM at 135 MB or LFM2.5 at 168 MB, and FunctionGemma at 284 MB, which exists only to call your functions. If you need reasoning or tools, Qwen3 0.6B is 586 MB and streams its thinking, and DeepSeek R1 does the same. If you need to look at images, there are three vision models starting at 360 MB. (Point at the yellow card.) Or you skip the download entirely and use the model already in the operating system — Gemini Nano, Apple Foundation Models, Phi Silica — with the catch that it is a different model on each platform and the user can turn it off. (Last card.) Switching is the file you install and the ModelType you pass. The rest of the code does not change. Sizes are from the package's model catalogue.",
- "(Phone or Mac on the projector.) Airplane mode FIRST — both toggles, and hold it up so they see it. Then a photo of this room and ask what's in it. Then a task, and point at the function name as it appears. Nothing left the device.",
- "Before the code, here is what was actually running. Three models, and each one does one job. Whisper Tiny, 151 MB, turns my voice into text — it listens in thirty-second windows, which is why the app stops recording at twenty-five seconds. Gemma 4 E2B, 2.6 GB, is the one doing the thinking in every demo you just saw: text, images and audio in, the answer out. Audio is the newer part — Gemma 4 can answer the recording itself, with no transcription step, and then Whisper is not in the loop at all. Inflect-Nano, 36 MB, turns the answer back into speech — English only, and fast enough that the conversation doesn't stall. (Last line.) About 2.8 GB in total, downloaded once, and after that nothing leaves the device. Now let me show you the code that installs them.",
+ "(Phone or Mac on the projector.) Airplane mode FIRST — both toggles, held up so they see it. Say \"I spent 450 on coffee\" and point at the function name as it appears. Then photograph the restaurant bill and let them watch the lines land one at a time. Then \"how much did I spend on coke\". Nothing left the device.",
+ "One model did all of that. Gemma 4 E2B, 2.6 gigabytes, downloaded once from a public repository with no token. The honest line here is the last one: the receipt never left the phone, and neither did anything I have ever spent. You cannot buy that from an API.",
  "(Beat, then move on.) Everything you just watched — the photo, the reasoning, the tools, the voice — ran with the Wi-Fi off. Nobody in the room could tell from the outside, and neither can your users. That is the whole point.",
- "Now let's look at the code. Everything on the next few slides uses the current flutter_edge_ai API, and it's the same code that's running in the app you just saw.",
+ "Now the code. All of it is the current flutter_edge_ai API and all of it comes out of the app you just watched — trimmed, because a real file does not fit on a slide. Four slides: packages, loading, streaming, and the one that matters.",
  "You need two packages: the core and the LiteRT-LM engine. Then there's one call in main, where you initialize flutter_edge_ai and give it the engine. (Point at the highlighted lines.) This is the big 1.0 change, and if you leave it out, the app still compiles. You'll also need Flutter 3.44 or newer. And notice what's gone: the last version of this talk needed a Hugging Face token and a .env file. The Gemma 4 build we use is public, so you don't need either anymore.",
- "There are three calls here. installModel downloads the model once, about 2.6 GB, and if the file is already on the device it just marks the model as active. getActiveModel loads it onto the GPU, and createChat starts a conversation. One thing people often mix up: maxTokens is the context window, not the length of the reply. If you want to limit the reply, use maxOutputTokens. (Point at the yellow lines.) Get either of these wrong and the app still compiles — it fails later, when the model loads or when a tool call comes back as plain text.",
- "First you add the message, then you loop over the response stream. Text tokens build up the answer and thinking tokens build up the reasoning, which is what you saw in the thinking demo. ModelResponse is a sealed class, so the compiler makes you handle every case. And sending an image is just a different kind of message: withImage instead of text.",
- "If I could keep one slide it'd be this. That description isn't a comment for the next developer, it's the only thing the model ever reads about your function. Swap two descriptions, change no logic, and it calls the wrong one. They'll do this themselves in step 5 of the codelab.",
+ "There are three calls here. installModel downloads the model once, about 2.6 GB, and if the file is already on the device it just marks the model as active. getActiveModel loads it onto the GPU, and openChat starts a conversation on top of it — the weights are the expensive thing, a conversation is cheap. One thing people often mix up: maxTokens is the context window, not the length of the reply. If you want to limit the reply, use maxOutputTokens. (Point at the yellow lines.) Get either of those wrong and the app still compiles — it fails later, when the model loads or when a tool call comes back as plain text.",
+ "First you add the message, then you loop over the response stream, and the text tokens build up the answer. ModelResponse is a sealed class, so the compiler makes you handle every case — which is how you find out a new response type exists instead of silently dropping it. And sending a photograph is just a different kind of message: withImage instead of text, and nothing else changes.",
+ "If I could keep one slide it'd be this. That description isn't a comment for the next developer, it's the only thing the model ever reads about your function. Reword it and the behaviour changes, with no retraining and nothing to configure. They write this one themselves in step 1 of the codelab, before anything runs.",
+ "Now the word. An agent is a model that picks which of your functions to run — and you have just watched it do that, which is why this slide is here and not forty minutes ago. Land the third card hardest: the model has no hands. Every expense in that list was my Dart running, because the model asked it to.",
  "And this is not hypothetical. Pixel Recorder summarises your recording with Gemini Nano, and Google says it works with no internet connection. Apple Intelligence rewrites and summarises on a three-billion-parameter model running on the phone. Chrome ships Gemini Nano inside the browser, reachable from JavaScript. And the last one is my favourite: Google AI Edge Gallery is on the Play Store and the App Store, and it runs the same Gemma 4 E2B you watched in my demo. (If someone asks which devices or versions: availability moves between releases — point them at the platform release notes.)",
  "I am not telling you to throw the cloud away. (Point at the labels.) Most real apps use both: the cloud for the hardest questions, the device for everything that should not leave the phone. Pick per feature, not per app.",
  "(People will take photos of this slide, so keep moving.) You need Flutter 3.44 or newer. Add two packages and register the engine. Then the platform setup: iOS 15, minSdk 30 and arm64 on Android, and on macOS a deployment target of 14.0, with Swift Package Manager doing the rest. flutteredge.ai has the exact snippets. Install the model, no token needed. And then turn off your Wi-Fi.",
- "Six steps, about thirty-five minutes, and the setup is done at home — that's why there's a setup page. I'm at this station afterwards, so come and get stuck.",
+ "Eight steps, about thirty-five minutes, and the setup is done at home — that's why there's a setup page. I'm at this station afterwards, so come and get stuck.",
  "(Leave this up for at least ten seconds so people can scan the codes.) Here's the demo app, the package, the docs, the exact model file I used, and my article on why I think on-device AI changes mobile architecture.",
  "(Smile, let them laugh, then go straight into the last line.) That was my face too, the first time a 2.6 GB model answered me with the Wi-Fi off.",
  "(Stand still. Say the first line, pause, then say the second one slowly. Don't add anything after it.)",
@@ -440,29 +440,6 @@ section[data-deck-active] .spin { animation: spin 60s linear infinite; }
 <div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Build an AI Agent That Lives on Your Phone</span><span class="pg">05 / 31</span></div>
 </section>
 
-<section data-label="What an agent is">
-<div class="pad">
-  <p class="kicker r">The word itself</p>
-  <h2 class="h1 r d1s">An agent is a model that <span class="c-blue">picks which of your functions to run.</span></h2>
-  <div class="row r d2s" style="margin-top:56px;gap:28px">
-    <div class="card" style="background:var(--surface);flex:1">
-      <div class="h3" style="font-size:36px">You write the functions</div>
-      <p class="body" style="font-size:27px;margin-top:12px">Ordinary Dart. Save a task, read a sensor, turn on a light.</p>
-    </div>
-    <div class="card" style="background:var(--surface);flex:1">
-      <div class="h3" style="font-size:36px">It only reads the names</div>
-      <p class="body" style="font-size:27px;margin-top:12px">A name and one English sentence per function. That is everything it knows about your code.</p>
-    </div>
-    <div class="card" style="background:var(--surface);flex:1">
-      <div class="h3" style="font-size:36px">It never runs anything</div>
-      <p class="body" style="font-size:27px;margin-top:12px">It hands back a name and some arguments. Your app decides whether to run it.</p>
-    </div>
-  </div>
-  <p class="lead r d3s" style="margin-top:50px;max-width:1200px">That last one is the part people get wrong. The model has no hands. Everything it appears to <em>do</em> is your code, running because the model asked.</p>
-</div>
-<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Build an AI Agent That Lives on Your Phone</span><span class="pg">06 / 31</span></div>
-</section>
-
 <section data-label="Section · Meet Gemma" class="field yellow">
 <div class="field-shape spin" style="right:58px;top:84px;width:790px;height:790px"><svg viewBox="0 0 100 100" style="fill:rgba(32,33,36,.10)"><use href="#sh-cookie12"/></svg></div>
 <div class="field-shape p d2s" style="right:210px;bottom:150px;width:250px;height:250px"><svg viewBox="0 0 100 100" style="fill:#202124"><use href="#sh-clover4"/></svg></div>
@@ -471,7 +448,7 @@ section[data-deck-active] .spin { animation: spin 60s linear infinite; }
   <h2 class="d1 r d1s" style="margin-top:40px">Meet<br>Gemma</h2>
   <p class="lead r d2s" style="color:rgba(32,33,36,.72);margin-top:34px;max-width:900px">Google's family of open models, including the one we'll run on the device today.</p>
 </div>
-<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Build an AI Agent That Lives on Your Phone</span><span class="pg">07 / 31</span></div>
+<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Build an AI Agent That Lives on Your Phone</span><span class="pg">06 / 31</span></div>
 </section>
 
 <section data-label="Gemma 4 lineup">
@@ -500,7 +477,7 @@ section[data-deck-active] .spin { animation: spin 60s linear infinite; }
     </div>
   </div>
 </div>
-<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Build an AI Agent That Lives on Your Phone</span><span class="pg">08 / 31</span></div>
+<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Build an AI Agent That Lives on Your Phone</span><span class="pg">07 / 31</span></div>
 </section>
 
 <section data-label="How far on-device models have come">
@@ -523,7 +500,7 @@ section[data-deck-active] .spin { animation: spin 60s linear infinite; }
   </div>
   <p class="small r d4s" style="margin-top:26px">Speeds from the litert-community/gemma-4-E2B-it-litert-lm model card: 1,024-token prompt, 256 generated tokens, 2,048-token context. Parameters and languages from Google's Gemma 4 E2B model card.</p>
 </div>
-<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Build an AI Agent That Lives on Your Phone</span><span class="pg">09 / 31</span></div>
+<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Build an AI Agent That Lives on Your Phone</span><span class="pg">08 / 31</span></div>
 </section>
 
 <section data-label="Industries that need it">
@@ -549,7 +526,7 @@ section[data-deck-active] .spin { animation: spin 60s linear infinite; }
     </div>
   </div>
 </div>
-<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Build an AI Agent That Lives on Your Phone</span><span class="pg">10 / 31</span></div>
+<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Build an AI Agent That Lives on Your Phone</span><span class="pg">09 / 31</span></div>
 </section>
 
 <section data-label="Section · How it works" class="field green">
@@ -560,7 +537,7 @@ section[data-deck-active] .spin { animation: spin 60s linear infinite; }
   <h2 class="d1 r d1s" style="margin-top:40px">How it<br>works</h2>
   <p class="lead r d2s" style="color:rgba(255,255,255,.82);margin-top:34px;max-width:900px">From your Dart code down to the chip.</p>
 </div>
-<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Build an AI Agent That Lives on Your Phone</span><span class="pg">11 / 31</span></div>
+<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Build an AI Agent That Lives on Your Phone</span><span class="pg">10 / 31</span></div>
 </section>
 
 <section data-label="The stack">
@@ -590,7 +567,7 @@ section[data-deck-active] .spin { animation: spin 60s linear infinite; }
     </div>
   </div>
 </div>
-<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Build an AI Agent That Lives on Your Phone</span><span class="pg">12 / 31</span></div>
+<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Build an AI Agent That Lives on Your Phone</span><span class="pg">11 / 31</span></div>
 </section>
 
 <section data-label="A small core, plus engines">
@@ -601,7 +578,7 @@ section[data-deck-active] .spin { animation: spin 60s linear infinite; }
     <div class="stack r d2s" style="flex:1.3;gap:12px">
       <div style="display:flex;align-items:center;gap:24px;padding:22px 30px;border-radius:var(--r-md);background:var(--green-lo)"><span style="width:34px;height:34px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;background:var(--green);color:#FFFDF8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><code style="font-size:29px;color:var(--ink);font-weight:500">flutter_edge_ai</code><span class="body" style="font-size:26px;margin-left:auto;text-align:right">the core, always needed</span></div>
       <div style="display:flex;align-items:center;gap:24px;padding:22px 30px;border-radius:var(--r-md);background:var(--green-lo)"><span style="width:34px;height:34px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;background:var(--green);color:#FFFDF8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><code style="font-size:29px;color:var(--ink);font-weight:500">flutter_edge_ai_litertlm</code><span class="body" style="font-size:26px;margin-left:auto;text-align:right">.litertlm engine: mobile, desktop, web</span></div>
-      <div style="display:flex;align-items:center;gap:24px;padding:22px 30px;border-radius:var(--r-md);background:var(--green-lo)"><span style="width:34px;height:34px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;background:var(--green);color:#FFFDF8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><code style="font-size:29px;color:var(--ink);font-weight:500">flutter_edge_ai_speech</code><span class="body" style="font-size:26px;margin-left:auto;text-align:right">speech-to-text and text-to-speech</span></div>
+      <div style="display:flex;align-items:center;gap:24px;padding:22px 30px;border-radius:var(--r-md);background:var(--surface)"><span style="width:34px;height:34px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;background:var(--surface-3);color:#FFFDF8"></span><code style="font-size:29px;color:var(--ink);font-weight:500">flutter_edge_ai_speech</code><span class="body" style="font-size:26px;margin-left:auto;text-align:right">speech-to-text and text-to-speech</span></div>
       <div style="display:flex;align-items:center;gap:24px;padding:22px 30px;border-radius:var(--r-md);background:var(--surface)"><span style="width:34px;height:34px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;background:var(--surface-3);color:#FFFDF8"></span><code style="font-size:29px;color:var(--ink);font-weight:500">flutter_edge_ai_mediapipe</code><span class="body" style="font-size:26px;margin-left:auto;text-align:right">.task engine: mobile, web</span></div>
       <div style="display:flex;align-items:center;gap:24px;padding:22px 30px;border-radius:var(--r-md);background:var(--surface)"><span style="width:34px;height:34px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;background:var(--surface-3);color:#FFFDF8"></span><code style="font-size:29px;color:var(--ink);font-weight:500">flutter_edge_ai_rag</code><span class="body" style="font-size:26px;margin-left:auto;text-align:right">on-device RAG</span></div>
       <div style="display:flex;align-items:center;gap:24px;padding:22px 30px;border-radius:var(--r-md);background:var(--surface)"><span style="width:34px;height:34px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;background:var(--surface-3);color:#FFFDF8"></span><code style="font-size:29px;color:var(--ink);font-weight:500">flutter_edge_ai_agent</code><span class="body" style="font-size:26px;margin-left:auto;text-align:right">agent skills</span></div>
@@ -619,7 +596,7 @@ section[data-deck-active] .spin { animation: spin 60s linear infinite; }
     </div>
   </div>
 </div>
-<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Build an AI Agent That Lives on Your Phone</span><span class="pg">13 / 31</span></div>
+<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Build an AI Agent That Lives on Your Phone</span><span class="pg">12 / 31</span></div>
 </section>
 
 <section data-label="One file, every platform">
@@ -639,7 +616,7 @@ section[data-deck-active] .spin { animation: spin 60s linear infinite; }
     </div>
   </div>
 </div>
-<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Build an AI Agent That Lives on Your Phone</span><span class="pg">14 / 31</span></div>
+<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Build an AI Agent That Lives on Your Phone</span><span class="pg">13 / 31</span></div>
 </section>
 
 <section data-label="Other models">
@@ -681,7 +658,7 @@ section[data-deck-active] .spin { animation: spin 60s linear infinite; }
     </div>
   </div>
 </div>
-<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Build an AI Agent That Lives on Your Phone</span><span class="pg">15 / 31</span></div>
+<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Build an AI Agent That Lives on Your Phone</span><span class="pg">14 / 31</span></div>
 </section>
 
 <section data-label="Live demo" class="field green">
@@ -694,30 +671,27 @@ section[data-deck-active] .spin { animation: spin 60s linear infinite; }
     One app, one model, nothing behind it.
   </p>
 </div>
-<div class="foot" style="z-index:3;text-shadow:0 1px 8px rgba(0,0,0,.6)"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Build an AI Agent That Lives on Your Phone</span><span class="pg">16 / 31</span></div>
+<div class="foot" style="z-index:3;text-shadow:0 1px 8px rgba(0,0,0,.6)"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Build an AI Agent That Lives on Your Phone</span><span class="pg">15 / 31</span></div>
 </section>
 
 <section data-label="What was running">
 <div class="pad">
-  <p class="kicker r">What you just watched</p>
-  <h2 class="h1 r d1s">Three models, <span class="c-blue">one download each.</span></h2>
-  <div class="stack" style="margin-top:50px;gap:22px;flex:1">
-    <div class="card r d2s" style="background:var(--surface);display:flex;align-items:center;gap:36px;padding:34px 46px">
-      <div style="flex:.8"><code class="h2" style="font-size:40px;color:var(--ink)">Whisper Tiny</code><p class="small" style="font-size:25px;margin-top:6px">151 MB</p></div>
-      <div style="flex:1.2"><p class="body ink" style="font-size:29px">Your voice becomes text, in 30-second windows. Optional now: Gemma 4 can take the recording itself.</p></div>
+  <p class="kicker r">What that was</p>
+  <h2 class="h1 r d1s">One model. <span class="c-green">One download.</span></h2>
+  <div class="row" style="margin-top:46px;gap:28px;align-items:stretch">
+    <div class="card r d2s" style="background:var(--green-lo);flex:1.1">
+      <div class="h3" style="font-size:40px">Gemma 4 E2B</div>
+      <p class="body" style="font-size:34px;font-weight:700;color:var(--green-hi);margin-top:6px">2.6 GB</p>
+      <p class="body" style="font-size:27px;margin-top:14px">Text and images in, and it calls your Dart functions. Everything you just watched ran on this one file.</p>
     </div>
-    <div class="card r d3s" style="background:var(--blue-lo);display:flex;align-items:center;gap:36px;padding:34px 46px">
-      <div style="flex:.8"><code class="h2" style="font-size:40px;color:var(--ink)">Gemma 4 E2B</code><p class="small" style="font-size:25px;margin-top:6px">2.6 GB</p></div>
-      <div style="flex:1.2"><p class="body ink" style="font-size:29px">Text, images <span class="ink">and audio</span> in, the answer out. Every demo you just saw used this one.</p></div>
-    </div>
-    <div class="card r d4s" style="background:var(--surface);display:flex;align-items:center;gap:36px;padding:34px 46px">
-      <div style="flex:.8"><code class="h2" style="font-size:40px;color:var(--ink)">Inflect-Nano</code><p class="small" style="font-size:25px;margin-top:6px">36 MB</p></div>
-      <div style="flex:1.2"><p class="body ink" style="font-size:29px">The answer becomes speech. English only, and fast enough to keep a conversation going.</p></div>
+    <div class="card r d3s" style="background:var(--surface);flex:1">
+      <div class="h3" style="font-size:36px">Downloaded once</div>
+      <p class="body" style="font-size:27px;margin-top:12px">From a public repository, with no token. After that the network is never touched again &mdash; which is why airplane mode changed nothing.</p>
     </div>
   </div>
-  <p class="lead r d5s" style="margin-top:40px;font-size:34px">About 2.8 GB in total. <span class="ink">Downloaded once, then nothing leaves the device.</span></p>
+  <p class="lead r d4s" style="margin-top:44px;max-width:1500px">The receipt never left the phone. Neither did anything you have ever spent.</p>
 </div>
-<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Build an AI Agent That Lives on Your Phone</span><span class="pg">17 / 31</span></div>
+<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Build an AI Agent That Lives on Your Phone</span><span class="pg">16 / 31</span></div>
 </section>
 
 <section data-label="Meme · Still works offline">
@@ -726,7 +700,7 @@ section[data-deck-active] .spin { animation: spin 60s linear infinite; }
   <p class="kicker r d2s" style="color:var(--blue-hi);margin-top:38px;text-align:center">Wi-Fi off, still answering</p>
   <p class="lead ink r d2s" style="font-size:52px;line-height:1.2;margin-top:14px;text-align:center">they don’t know this whole thing still works in airplane mode</p>
 </div>
-<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Build an AI Agent That Lives on Your Phone</span><span class="pg">18 / 31</span></div>
+<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Build an AI Agent That Lives on Your Phone</span><span class="pg">17 / 31</span></div>
 </section>
 
 <section data-label="Section · Build it" class="field blue">
@@ -735,9 +709,9 @@ section[data-deck-active] .spin { animation: spin 60s linear infinite; }
 <div class="pad center">
   <div class="r"><span class="num">04</span></div>
   <h2 class="d1 r d1s" style="margin-top:40px">Build it</h2>
-  <p class="lead r d2s" style="color:rgba(255,255,255,.84);margin-top:34px;max-width:960px">The code behind the demo, exactly as it runs.</p>
+  <p class="lead r d2s" style="color:rgba(255,255,255,.84);margin-top:34px;max-width:960px">The code behind the demo, trimmed to fit a slide.</p>
 </div>
-<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Build an AI Agent That Lives on Your Phone</span><span class="pg">19 / 31</span></div>
+<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Build an AI Agent That Lives on Your Phone</span><span class="pg">18 / 31</span></div>
 </section>
 
 <section data-label="Code · Setup">
@@ -768,7 +742,7 @@ section[data-deck-active] .spin { animation: spin 60s linear infinite; }
     </div>
   </div>
 </div>
-<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Build an AI Agent That Lives on Your Phone</span><span class="pg">20 / 31</span></div>
+<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Build an AI Agent That Lives on Your Phone</span><span class="pg">19 / 31</span></div>
 </section>
 
 <section data-label="Code · Install and load">
@@ -789,10 +763,10 @@ section[data-deck-active] .spin { animation: spin 60s linear infinite; }
   supportImage: <span class="k">true</span>,
 );
 
-<span class="k">final</span> chat = <span class="k">await</span> model.<span class="f">createChat</span>(
+<span class="k">final</span> chat = <span class="k">await</span> model.<span class="f">openChat</span>(
   modelType: <span class="t">ModelType</span>.gemma4,
   supportImage: <span class="k">true</span>,
-  enableThinking: <span class="k">true</span>,
+  temperature: <span class="n">0.2</span>,
 );</pre>
     </div>
     <div class="stack r d3s" style="flex:.75;gap:24px">
@@ -811,7 +785,7 @@ section[data-deck-active] .spin { animation: spin 60s linear infinite; }
     </div>
   </div>
 </div>
-<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Build an AI Agent That Lives on Your Phone</span><span class="pg">21 / 31</span></div>
+<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Build an AI Agent That Lives on Your Phone</span><span class="pg">20 / 31</span></div>
 </section>
 
 <section data-label="Code · Stream the reply">
@@ -820,16 +794,15 @@ section[data-deck-active] .spin { animation: spin 60s linear infinite; }
   <h2 class="h1 r d1s">Stream the reply <span class="c-blue">as it's written.</span></h2>
   <div class="row" style="margin-top:44px;gap:36px;flex:1;align-items:flex-start">
     <div class="r d2s" style="flex:1.2">
-      <pre class="code" style="font-size:20px"><div class="file">chat_screen.dart</div><span class="k">await</span> chat.<span class="f">addQueryChunk</span>(
+      <pre class="code" style="font-size:20px"><div class="file">expense_screen.dart</div><span class="k">await</span> chat.<span class="f">addQueryChunk</span>(
   <span class="t">Message</span>.<span class="f">text</span>(text: prompt, isUser: <span class="k">true</span>),
 );
 
 <span class="k">await for</span> (<span class="k">final</span> r <span class="k">in</span> chat.<span class="f">generateChatResponseAsync</span>()) {
   <span class="k">switch</span> (r) {
-    <span class="k">case</span> <span class="t">TextResponse</span>(:<span class="k">final</span> token):
-      answer += token;
-<span class="hl-y">    <span class="k">case</span> <span class="t">ThinkingResponse</span>(:<span class="k">final</span> content):
-      reasoning += content;</span>
+<span class="hl-y">    <span class="k">case</span> <span class="t">TextResponse</span>(:<span class="k">final</span> token):
+      answer += token;</span>
+    <span class="k">case</span> <span class="t">ThinkingResponse</span>():
     <span class="k">case</span> <span class="t">FunctionCallResponse</span>():
     <span class="k">case</span> <span class="t">ParallelFunctionCallResponse</span>():
       <span class="k">break</span>;
@@ -844,7 +817,7 @@ section[data-deck-active] .spin { animation: spin 60s linear infinite; }
       <div class="card" style="background:var(--blue-lo)">
         <div class="h3 c-blue" style="font-size:36px">Adding an image is one change</div>
         <pre class="code" style="margin-top:18px;font-size:23px;padding:26px 30px;background:var(--green-field)"><span class="t">Message</span>.<span class="f">withImage</span>(
-  text: <span class="s">'What do you see?'</span>,
+  text: <span class="s">'Record what is on this receipt.'</span>,
   imageBytes: photo,
   isUser: <span class="k">true</span>,
 )</pre>
@@ -852,7 +825,7 @@ section[data-deck-active] .spin { animation: spin 60s linear infinite; }
     </div>
   </div>
 </div>
-<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Build an AI Agent That Lives on Your Phone</span><span class="pg">22 / 31</span></div>
+<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Build an AI Agent That Lives on Your Phone</span><span class="pg">21 / 31</span></div>
 </section>
 
 <section data-label="Code &middot; Function calling">
@@ -861,17 +834,20 @@ section[data-deck-active] .spin { animation: spin 60s linear infinite; }
   <h2 class="h1 r d1s">The description <span class="c-red">is the prompt.</span></h2>
   <div class="row" style="margin-top:44px;gap:36px;flex:1;align-items:flex-start">
     <div class="r d2s" style="flex:1.2">
-      <pre class="code" style="font-size:20px"><div class="file">tools_screen.dart</div><span class="k">const</span> _tools = [
-  <span class="t">Tool</span>(
-    name: <span class="s">'add_task'</span>,
-<span class="hl">    description: <span class="s">'Add a task to the to-do list. Use this'</span>
-        <span class="s">'whenever the user says they need to do'</span>
-        <span class="s">'something. For "remind me to call Priya"'</span>
-        <span class="s">'the title is "call Priya".'</span>,</span>
+      <pre class="code" style="font-size:20px"><div class="file">expense_tools.dart</div>const _tools = [
+  Tool(
+    name: &#x27;save_expense&#x27;,
+    description:
+        &#x27;Record one thing the user spent money on. For &quot;I spent&#x27;
+        &#x27;450 on coffee&quot; call it with amount 450 and item &quot;coffee&quot;.&#x27;
+        &#x27;On a receipt, call this once per line.&#x27;,
     parameters: {
-      <span class="s">'type'</span>: <span class="s">'object'</span>,
-      <span class="s">'properties'</span>: {<span class="s">'title'</span>: {<span class="s">'type'</span>: <span class="s">'string'</span>}},
-      <span class="s">'required'</span>: [<span class="s">'title'</span>],
+      &#x27;type&#x27;: &#x27;object&#x27;,
+      &#x27;properties&#x27;: {
+        &#x27;amount&#x27;: {&#x27;type&#x27;: &#x27;number&#x27;},
+        &#x27;item&#x27;: {&#x27;type&#x27;: &#x27;string&#x27;},
+      },
+      &#x27;required&#x27;: [&#x27;amount&#x27;, &#x27;item&#x27;],
     },
   ),
 ];</pre>
@@ -891,6 +867,29 @@ section[data-deck-active] .spin { animation: spin 60s linear infinite; }
       </div>
     </div>
   </div>
+</div>
+<div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Build an AI Agent That Lives on Your Phone</span><span class="pg">22 / 31</span></div>
+</section>
+
+<section data-label="What an agent is">
+<div class="pad">
+  <p class="kicker r">The word itself</p>
+  <h2 class="h1 r d1s">An agent is a model that <span class="c-blue">picks which of your functions to run.</span></h2>
+  <div class="row r d2s" style="margin-top:56px;gap:28px">
+    <div class="card" style="background:var(--surface);flex:1">
+      <div class="h3" style="font-size:36px">You write the functions</div>
+      <p class="body" style="font-size:27px;margin-top:12px">Ordinary Dart. Save an expense, read a sensor, turn on a light.</p>
+    </div>
+    <div class="card" style="background:var(--surface);flex:1">
+      <div class="h3" style="font-size:36px">It only reads the names</div>
+      <p class="body" style="font-size:27px;margin-top:12px">A name and one English sentence per function. That is everything it knows about your code.</p>
+    </div>
+    <div class="card" style="background:var(--surface);flex:1">
+      <div class="h3" style="font-size:36px">It never runs anything</div>
+      <p class="body" style="font-size:27px;margin-top:12px">It hands back a name and some arguments. Your app decides whether to run it.</p>
+    </div>
+  </div>
+  <p class="lead r d3s" style="margin-top:50px;max-width:1200px">That last one is the part people get wrong. The model has no hands. Everything it appears to <em>do</em> is your code, running because the model asked.</p>
 </div>
 <div class="foot"><span class="mark"><span class="g4"><i></i><i></i><i></i><i></i></span>Build an AI Agent That Lives on Your Phone</span><span class="pg">23 / 31</span></div>
 </section>
@@ -973,8 +972,8 @@ section[data-deck-active] .spin { animation: spin 60s linear infinite; }
     </div>
 
     <div class="r d3s" style="flex:1">
-      <div style="display:flex;align-items:center;gap:22px;padding:20px 0;border-top:2px solid var(--outline)"><span style="width:44px;height:44px;border-radius:14px;flex-shrink:0;display:grid;place-items:center;background:var(--blue);color:#FFFDF8"><span style="width:26px;height:26px;display:block"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span><span class="body ink" style="font-size:31px">6 steps, about 35 minutes</span></div>
-      <div style="display:flex;align-items:center;gap:22px;padding:20px 0;border-top:2px solid var(--outline)"><span style="width:44px;height:44px;border-radius:14px;flex-shrink:0;display:grid;place-items:center;background:var(--red);color:#FFFDF8"><span style="width:26px;height:26px;display:block"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span><span class="body ink" style="font-size:31px">Streaming chat, vision and tool calling</span></div>
+      <div style="display:flex;align-items:center;gap:22px;padding:20px 0;border-top:2px solid var(--outline)"><span style="width:44px;height:44px;border-radius:14px;flex-shrink:0;display:grid;place-items:center;background:var(--blue);color:#FFFDF8"><span style="width:26px;height:26px;display:block"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span><span class="body ink" style="font-size:31px">8 steps, about 35 minutes</span></div>
+      <div style="display:flex;align-items:center;gap:22px;padding:20px 0;border-top:2px solid var(--outline)"><span style="width:44px;height:44px;border-radius:14px;flex-shrink:0;display:grid;place-items:center;background:var(--red);color:#FFFDF8"><span style="width:26px;height:26px;display:block"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span><span class="body ink" style="font-size:31px">Reads a receipt, calls your functions</span></div>
       <div style="display:flex;align-items:center;gap:22px;padding:20px 0;border-top:2px solid var(--outline)"><span style="width:44px;height:44px;border-radius:14px;flex-shrink:0;display:grid;place-items:center;background:var(--yellow);color:#241F1B"><span style="width:26px;height:26px;display:block"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span><span class="body ink" style="font-size:31px">Setup done at home, before you arrive</span></div>
       <div style="display:flex;align-items:center;gap:22px;padding:20px 0;border-top:2px solid var(--outline)"><span style="width:44px;height:44px;border-radius:14px;flex-shrink:0;display:grid;place-items:center;background:var(--green);color:#FFFDF8"><span style="width:26px;height:26px;display:block"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span><span class="body ink" style="font-size:31px">Gemma 4 E2B. No token, no server</span></div>
       <div style="border-top:2px solid var(--outline)"></div>
@@ -992,7 +991,7 @@ section[data-deck-active] .spin { animation: spin 60s linear infinite; }
   <p class="kicker r">Scan to open</p>
   <h2 class="h1 r d1s">Everything from this talk.</h2>
   <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:20px;margin-top:56px">
-    <div class="r d2s"><div class="card" style="background:var(--surface);display:flex;flex-direction:column;align-items:center;gap:20px;padding:30px 14px;height:100%"><div style="background:#fff;padding:13px;border-radius:26px;box-shadow:0 0 0 5px var(--blue)"><img src="assets/qr/demo.png" alt="" style="width:262px;height:262px;display:block;image-rendering:pixelated"></div><div style="text-align:center"><div class="h3" style="font-size:31px">The demo app</div><div class="small" style="font-size:19px;margin-top:8px">github.com/<wbr>jakansha2001/<wbr>gemma-on-device-demo</div></div></div></div>
+    <div class="r d2s"><div class="card" style="background:var(--surface);display:flex;flex-direction:column;align-items:center;gap:20px;padding:30px 14px;height:100%"><div style="background:#fff;padding:13px;border-radius:26px;box-shadow:0 0 0 5px var(--blue)"><img src="assets/qr/demo.png" alt="" style="width:262px;height:262px;display:block;image-rendering:pixelated"></div><div style="text-align:center"><div class="h3" style="font-size:31px">The demo app</div><div class="small" style="font-size:19px;margin-top:8px">github.com/<wbr>jakansha2001/<wbr>tally</div></div></div></div>
     <div class="r d3s"><div class="card" style="background:var(--surface);display:flex;flex-direction:column;align-items:center;gap:20px;padding:30px 14px;height:100%"><div style="background:#fff;padding:13px;border-radius:26px;box-shadow:0 0 0 5px var(--red)"><img src="assets/qr/flutter_edge_ai.png" alt="" style="width:262px;height:262px;display:block;image-rendering:pixelated"></div><div style="text-align:center"><div class="h3" style="font-size:31px">flutter_edge_ai</div><div class="small" style="font-size:19px;margin-top:8px">pub.dev/<wbr>packages/<wbr>flutter_edge_ai</div></div></div></div>
     <div class="r d4s"><div class="card" style="background:var(--surface);display:flex;flex-direction:column;align-items:center;gap:20px;padding:30px 14px;height:100%"><div style="background:#fff;padding:13px;border-radius:26px;box-shadow:0 0 0 5px var(--yellow)"><img src="assets/qr/flutteredge_docs.png" alt="" style="width:262px;height:262px;display:block;image-rendering:pixelated"></div><div style="text-align:center"><div class="h3" style="font-size:31px">Docs &amp; guides</div><div class="small" style="font-size:19px;margin-top:8px">flutteredge.ai</div></div></div></div>
     <div class="r d5s"><div class="card" style="background:var(--surface);display:flex;flex-direction:column;align-items:center;gap:20px;padding:30px 14px;height:100%"><div style="background:#fff;padding:13px;border-radius:26px;box-shadow:0 0 0 5px var(--green)"><img src="assets/qr/gemma4_model.png" alt="" style="width:262px;height:262px;display:block;image-rendering:pixelated"></div><div style="text-align:center"><div class="h3" style="font-size:31px">Gemma 4 E2B</div><div class="small" style="font-size:19px;margin-top:8px">huggingface.co/<wbr>litert-community</div></div></div></div>
@@ -1033,8 +1032,8 @@ section[data-deck-active] .spin { animation: spin 60s linear infinite; }
         <div style="font-size:27px;margin-top:2px;color:rgba(255,253,248,.82)">Organiser, Flutter Delhi &middot; Women Techmakers Ambassador</div>
       </div>
       <div class="row r d3s" style="margin-top:34px;gap:24px">
-        <div class="card tight" style="background:var(--surface);display:flex;align-items:center;gap:24px;padding:22px 30px 22px 22px"><div style="background:#fff;padding:11px;border-radius:20px;flex-shrink:0"><img src="assets/qr/website.png" alt="" style="width:150px;height:150px;display:block;image-rendering:pixelated"></div><div><div class="small" style="font-size:22px;color:var(--ink-3)">Website</div><div class="h3" style="font-size:31px;color:var(--ink)">akanshajain.dev</div></div></div>
-        <div class="card tight" style="background:var(--surface);display:flex;align-items:center;gap:24px;padding:22px 30px 22px 22px"><div style="background:#fff;padding:11px;border-radius:20px;flex-shrink:0"><img src="assets/qr/demo.png" alt="" style="width:150px;height:150px;display:block;image-rendering:pixelated"></div><div><div class="small" style="font-size:22px;color:var(--ink-3)">The app</div><div class="h3" style="font-size:31px;color:var(--ink)">github.com/jakansha2001</div></div></div>
+        <div class="card tight" style="background:var(--surface);display:flex;align-items:center;gap:22px;padding:22px 26px 22px 22px;flex:1 1 0;min-width:0"><div style="background:#fff;padding:11px;border-radius:20px;flex-shrink:0"><img src="assets/qr/website.png" alt="" style="width:150px;height:150px;display:block;image-rendering:pixelated"></div><div style="min-width:0"><div class="small" style="font-size:22px;color:var(--ink-3)">Website</div><div class="h3" style="font-size:29px;line-height:1.2;color:var(--ink)">akanshajain.dev</div></div></div>
+        <div class="card tight" style="background:var(--surface);display:flex;align-items:center;gap:22px;padding:22px 26px 22px 22px;flex:1 1 0;min-width:0"><div style="background:#fff;padding:11px;border-radius:20px;flex-shrink:0"><img src="assets/qr/demo.png" alt="" style="width:150px;height:150px;display:block;image-rendering:pixelated"></div><div style="min-width:0"><div class="small" style="font-size:22px;color:var(--ink-3)">The app</div><div class="h3" style="font-size:29px;line-height:1.2;color:var(--ink)">github.com/<wbr>jakansha2001/tally</div></div></div>
       </div>
     </div>
   </div>
